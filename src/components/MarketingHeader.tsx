@@ -66,7 +66,7 @@ function DesktopMenu({ label, links }: { label: string; links: typeof PRODUCT_LI
       <div
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-50 min-w-[220px] rounded-xl border border-border/60 bg-background/98 p-2 shadow-xl backdrop-blur-xl"
+        className="absolute left-0 top-full z-50 min-w-[220px] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-xl"
       >
         <ul>
           {links.map((l) => (
@@ -74,7 +74,7 @@ function DesktopMenu({ label, links }: { label: string; links: typeof PRODUCT_LI
               <Link
                 to={l.to}
                 onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="block rounded-md px-3 py-2 text-sm text-popover-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {l.label}
               </Link>
@@ -110,7 +110,7 @@ const MarketingHeader = () => {
   const close = () => setMobileMenuOpen(false);
 
   return (
-    <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-background/85 backdrop-blur-xl">
+    <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-background">
       <div className="container-wide">
         {/* Desktop / tablet */}
         <div className="hidden h-16 items-center justify-between gap-6 lg:flex">
@@ -167,17 +167,17 @@ const MarketingHeader = () => {
       <div
         id="mobile-nav"
         hidden={!mobileMenuOpen}
-        className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-border/50 bg-background/98 backdrop-blur-xl lg:hidden"
+        className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-border bg-popover text-popover-foreground shadow-xl lg:hidden"
       >
         <div className="container-wide flex flex-col gap-5 py-5">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-popover-foreground">
               Product
             </p>
             <ul className="flex flex-col">
               {PRODUCT_LINKS.map((l) => (
                 <li key={l.to}>
-                  <Link to={l.to} onClick={close} className="block py-2.5 text-[15px] text-foreground/85">
+                  <Link to={l.to} onClick={close} className="block py-2.5 text-[15px] text-popover-foreground">
                     {l.label}
                   </Link>
                 </li>
@@ -185,13 +185,13 @@ const MarketingHeader = () => {
             </ul>
           </div>
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-popover-foreground">
               Resources
             </p>
             <ul className="flex flex-col">
               {RESOURCE_LINKS.map((l) => (
                 <li key={l.to}>
-                  <Link to={l.to} onClick={close} className="block py-2.5 text-[15px] text-foreground/85">
+                  <Link to={l.to} onClick={close} className="block py-2.5 text-[15px] text-popover-foreground">
                     {l.label}
                   </Link>
                 </li>
