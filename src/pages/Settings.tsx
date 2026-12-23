@@ -46,6 +46,10 @@ import {
   Mail,
   Eye,
   EyeOff,
+  Trash2,
+  Plus,
+  RefreshCw,
+  ExternalLink,
 } from "lucide-react";
 
 type SettingsTab = "profile" | "brand" | "security" | "notifications" | "billing" | "referral" | "api";
@@ -247,7 +251,7 @@ export default function SettingsPage() {
                   )}
                   {activeTab === "billing" && <BillingTab tier={tier} />}
                   {activeTab === "referral" && <ReferralTab userId={user.id} />}
-                  {activeTab === "api" && <ApiKeysTab tier={tier} />}
+                  {activeTab === "api" && <ApiKeysTab tier={tier} userId={user.id} />}
                 </>
               )}
             </div>
@@ -679,35 +683,112 @@ function ReferralTab({ userId }: { userId: string }) {
 }
 
 // ─── API Keys Tab ─────────────────────────────────────────
-function ApiKeysTab({ tier }: { tier: string }) {
+
+interface ApiKey {
+  id: string;
+  name: string;
+  key_prefix: string;
+  last_used_at: string | null;
+  created_at: string;
+  revoked_at: string | null;
+}
+
+function ApiKeysTab({ tier, userId }: { tier: string; userId: string }) {
   const isPro = tier !== "free";
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [keys, setKeys] = useState<ApiKey[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [newKeyName, setNewKeyName] = useState("Default");
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // Load existing keys
+  useEffect(() => {
+    const load = async () => {
+      const { data } = await supabase
+        .from("api_keys")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+      setKeys((data as ApiKey[]) || []);
+      setLoading(false);
+    };
+    if (userId) load();
+  }, [userId]);
+
+  // Generate a new API key
+  const generateKey = async () => {
+    setGenerating(true);
+    try {
+      // Generate a secure random key: axk_ + 48 random chars
+      const randomBytes = crypto.getRandomValues(new Uint8Array(36));
+      const rawKey = "axk_" + Array.from(randomBytes, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 48);
+      const prefix = rawKey.slice(0, 8);
+
+      // Hash the key for storage (we never store the raw key)
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(rawKey));
+      const keyHash = Array.from(new Uint8Array(hashBuffer), (b) => b.toString(16).padStart(2, "0")).join("");
+
+      const { data, error } = await supabase
+        .from("api_keys")
+        .insert({
+          user_id: userId,
+          name: newKeyName || "Default",
+          key_hash: keyHash,
+          key_prefix: prefix,
+        })
+        .select("*")
+        .single();
+
+      if (error) throw error;
+
+      setKeys((prev) => [data as ApiKey, ...prev]);
+      setRevealedKey(rawKey); // Show the key once — it can never be retrieved again
+      setNewKeyName("Default");
+      toast({ title: "API key created", description: "Copy it now. You won't be able to see it again." });
+    } catch (err) {
+      console.error("Failed to generate key:", err);
+      toast({ title: "Failed to create key", variant: "destructive" });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const revokeKey = async (id: string) => {
+    await supabase.from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    setKeys((prev) => prev.map((k) => (k.id === id ? { ...k, revoked_at: new Date().toISOString() } : k)));
+    toast({ title: "Key revoked" });
+  };
+
+  const deleteKey = async (id: string) => {
+    await supabase.from("api_keys").delete().eq("id", id);
+    setKeys((prev) => prev.filter((k) => k.id !== id));
+    toast({ title: "Key deleted" });
+  };
+
+  const copyKey = (key: string) => {
+    navigator.clipboard.writeText(key);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const activeKeys = keys.filter((k) => !k.revoked_at);
+  const revokedKeys = keys.filter((k) => k.revoked_at);
 
   return (
-    <div className="space-y-8 max-w-lg">
+    <div className="space-y-8 max-w-xl">
       <div>
         <h2 className="text-lg font-semibold text-foreground">API Keys</h2>
-        <p className="text-sm text-muted-foreground">Programmatic access to AXIVA</p>
+        <p className="text-sm text-muted-foreground">
+          Use API keys with the AXIVA MCP Server to create decks from Claude, or call the API directly.
+        </p>
         <Separator className="my-4" />
       </div>
 
-      {isPro ? (
-        <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-accent/10 flex items-center justify-center">
-              <Key className="h-5 w-5 text-accent" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">API Access</h3>
-              <p className="text-xs text-muted-foreground">Coming soon — we're building this now</p>
-            </div>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Generate decks programmatically, integrate with your workflows, and automate presentations via the AXIVA API. You'll be among the first to access it.
-          </p>
-          <Badge variant="secondary" className="text-xs">Coming Soon</Badge>
-        </div>
-      ) : (
+      {!isPro ? (
         <div className="rounded-xl border-2 border-dashed border-border p-8 text-center space-y-4">
           <div className="h-14 w-14 rounded-full bg-muted/30 flex items-center justify-center mx-auto">
             <Lock className="h-7 w-7 text-muted-foreground/50" />
@@ -715,7 +796,7 @@ function ApiKeysTab({ tier }: { tier: string }) {
           <div>
             <h3 className="text-sm font-semibold text-foreground">Pro Feature</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              API access is available on the Pro plan and above. Generate decks programmatically, integrate with your tools, and automate at scale.
+              API access is available on the Pro plan and above. Generate decks from Claude, ChatGPT, or your own tools.
             </p>
           </div>
           <Button variant="hero" onClick={() => navigate("/pricing")} className="gap-2">
@@ -723,6 +804,174 @@ function ApiKeysTab({ tier }: { tier: string }) {
             Upgrade to Pro
           </Button>
         </div>
+      ) : (
+        <>
+          {/* Newly generated key — show once */}
+          {revealedKey && (
+            <div className="rounded-xl border-2 border-green-500/30 bg-green-500/5 p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-green-500" />
+                <p className="text-sm font-semibold text-green-600">Key created. Copy it now.</p>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                This is the only time you'll see the full key. Store it somewhere safe.
+              </p>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 rounded-lg bg-background border border-border px-3 py-2.5 text-sm font-mono break-all">
+                  {revealedKey}
+                </code>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => copyKey(revealedKey)}
+                  className="shrink-0 gap-1"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <Button variant="ghost" size="sm" className="text-xs" onClick={() => setRevealedKey(null)}>
+                Dismiss
+              </Button>
+            </div>
+          )}
+
+          {/* Generate new key */}
+          <div className="rounded-xl border border-border bg-card/50 p-5 space-y-4">
+            <h3 className="text-sm font-semibold">Create new key</h3>
+            <div className="flex items-end gap-3">
+              <div className="flex-1">
+                <Label className="text-xs text-muted-foreground mb-1 block">Key name</Label>
+                <Input
+                  value={newKeyName}
+                  onChange={(e) => setNewKeyName(e.target.value)}
+                  placeholder="e.g. Claude Desktop, CI pipeline..."
+                  className="bg-muted/30"
+                />
+              </div>
+              <Button
+                onClick={generateKey}
+                disabled={generating}
+                className="gap-1.5 shrink-0"
+              >
+                {generating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                Generate
+              </Button>
+            </div>
+          </div>
+
+          {/* Active keys */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              Active keys ({activeKeys.length})
+            </h3>
+
+            {loading ? (
+              <div className="py-6 text-center">
+                <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
+              </div>
+            ) : activeKeys.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4">
+                No active keys. Generate one above to use with the MCP server or API.
+              </p>
+            ) : (
+              activeKeys.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center justify-between rounded-lg border border-border bg-card/30 px-4 py-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Key className="h-4 w-4 text-accent shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{k.name}</p>
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <code>{k.key_prefix}...</code>
+                        <span>Created {new Date(k.created_at).toLocaleDateString()}</span>
+                        {k.last_used_at && (
+                          <span>Last used {new Date(k.last_used_at).toLocaleDateString()}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-xs text-muted-foreground hover:text-destructive"
+                      onClick={() => revokeKey(k.id)}
+                    >
+                      Revoke
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Revoked keys */}
+          {revokedKeys.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                Revoked ({revokedKeys.length})
+              </h3>
+              {revokedKeys.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center justify-between rounded-lg border border-border/30 bg-muted/10 px-4 py-3 opacity-60"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Key className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate line-through">{k.name}</p>
+                      <code className="text-[11px] text-muted-foreground">{k.key_prefix}...</code>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => deleteKey(k.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* MCP setup instructions */}
+          <div className="rounded-xl border border-accent/20 bg-accent/5 p-5 space-y-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <RefreshCw className="h-4 w-4 text-accent" />
+              Use with Claude (MCP Server)
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Add AXIVA to Claude Desktop so you can say "make a deck about X" in any conversation.
+            </p>
+            <div className="rounded-lg bg-background border border-border p-3">
+              <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed">
+{`{
+  "mcpServers": {
+    "axiva": {
+      "command": "npx",
+      "args": ["-y", "@axiva/mcp-server"],
+      "env": {
+        "AXIVA_API_KEY": "your-key-here"
+      }
+    }
+  }
+}`}
+              </pre>
+            </div>
+            <p className="text-[10px] text-muted-foreground">
+              Add this to your Claude Desktop config file. Replace "your-key-here" with the key you generated above.
+            </p>
+          </div>
+        </>
       )}
     </div>
   );
