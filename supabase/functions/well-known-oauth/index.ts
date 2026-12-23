@@ -14,15 +14,20 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://isxdedybwhlxzeuymxcq.supabase.co";
 
+// The issuer is this function's own URL: clients that follow the MCP discovery
+// order reach `<issuer>/.well-known/openid-configuration`, which this function
+// serves. The backend domain's root /.well-known path cannot be configured.
+const ISSUER = `${SUPABASE_URL}/functions/v1/well-known-oauth`;
+
 const metadata = {
   resource: `${SUPABASE_URL}/functions/v1/mcp`,
-  authorization_servers: [`${SUPABASE_URL}/functions/v1`],
+  authorization_servers: [ISSUER],
   bearer_methods_supported: ["header"],
   resource_documentation: "https://axiva.ai/integrations/claude",
 };
 
 const authServerMetadata = {
-  issuer: `${SUPABASE_URL}/functions/v1`,
+  issuer: ISSUER,
   authorization_endpoint: `${SUPABASE_URL}/functions/v1/oauth-authorize`,
   token_endpoint: `${SUPABASE_URL}/functions/v1/oauth-token`,
   response_types_supported: ["code"],
@@ -50,7 +55,7 @@ serve(async (req) => {
   //   /.well-known/oauth-protected-resource → this function
   //   /.well-known/oauth-authorization-server → this function
 
-  if (path.includes("authorization-server") || url.searchParams.get("type") === "auth-server") {
+  if (path.includes("authorization-server") || path.includes("openid-configuration") || url.searchParams.get("type") === "auth-server") {
     return new Response(JSON.stringify(authServerMetadata), {
       headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" },
     });

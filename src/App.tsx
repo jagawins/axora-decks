@@ -26,6 +26,7 @@ const Print = lazy(() => import("./pages/Print"));
 const Present = lazy(() => import("./pages/Present"));
 const PresenterCompanion = lazy(() => import("./pages/PresenterCompanion"));
 const IntegrationsClaude = lazy(() => import("./pages/IntegrationsClaude"));
+const OAuthAuthorize = lazy(() => import("./pages/OAuthAuthorize"));
 const Create = lazy(() => import("./pages/Create"));
 const Templates = lazy(() => import("./pages/Templates"));
 const ExecutiveHub = lazy(() => import("./pages/ExecutiveHub"));
@@ -103,6 +104,7 @@ const App = () => (
                 <Route path="/for/founders" element={<ForFounders />} />
                 <Route path="/for/sales" element={<ForSales />} />
                 <Route path="/integrations/claude" element={<IntegrationsClaude />} />
+                <Route path="/oauth/authorize" element={<OAuthAuthorize />} />
                 <Route path="/template/:slug" element={<TemplateDetail />} />
                 <Route path="/templates/:slug" element={<TemplateSEOPage />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />

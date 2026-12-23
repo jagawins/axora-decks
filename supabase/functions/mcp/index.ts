@@ -20,6 +20,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const PROTOCOL_VERSION = "2026-07-28";
+const SUPPORTED_VERSIONS = [PROTOCOL_VERSION, "2025-11-25", "2025-06-18", "2025-03-26"];
 
 const ALLOWED_ORIGINS = [
   "https://claude.ai",
@@ -112,7 +113,8 @@ const PROMPTS = [
 
 // ── Tool execution ──
 
-async function executeTool(name: string, args: Record<string, unknown>, supabase: ReturnType<typeof createClient>) {
+async function executeTool(name: string, args: Record<string, unknown>, // deno-lint-ignore no-explicit-any
+  supabase: any) {
   switch (name) {
     case "generate_deck": {
       const prompt = String(args.prompt || "");
@@ -173,7 +175,7 @@ async function executeTool(name: string, args: Record<string, unknown>, supabase
       if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
       if (!data?.length) return { content: [{ type: "text", text: "No decks found. Use generate_deck to create one." }] };
 
-      const lines = data.map(d => {
+      const lines = data.map((d: any) => {
         const date = new Date(d.updated_at || d.created_at).toLocaleDateString();
         return `- ${d.title} (${date})\n  Edit: https://axiva.ai/editor/${d.id}\n  Share: https://axiva.ai/p/${d.share_token}`;
       });
@@ -189,7 +191,7 @@ async function executeTool(name: string, args: Record<string, unknown>, supabase
       if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
       if (!data?.length) return { content: [{ type: "text", text: "No templates found." }] };
 
-      const lines = data.map(t => `- ${t.title} [${t.category}]\n  ${t.description || ""}`);
+      const lines = data.map((t: any) => `- ${t.title} [${t.category}]\n  ${t.description || ""}`);
       return { content: [{ type: "text", text: `${data.length} template(s):\n\n${lines.join("\n\n")}` }] };
     }
 
@@ -209,7 +211,7 @@ async function executeTool(name: string, args: Record<string, unknown>, supabase
         .eq("project_id", deckId)
         .order("order_index");
 
-      const slides = (blocks || []).map((b, i) => {
+      const slides = (blocks || []).map((b: any, i: number) => {
         const c = b.content as Record<string, unknown>;
         const text = typeof c.text === "string" ? c.text : typeof c.title === "string" ? c.title : JSON.stringify(c).slice(0, 200);
         return `Slide ${i + 1} [${b.type}]: ${text}`;
@@ -272,10 +274,24 @@ function jsonRpcResult(id: unknown, result: unknown) {
   return { jsonrpc: "2.0", id, result };
 }
 
-async function handleRequest(body: { jsonrpc: string; id?: unknown; method: string; params?: Record<string, unknown> }, supabase: ReturnType<typeof createClient>) {
+async function handleRequest(body: { jsonrpc: string; id?: unknown; method: string; params?: Record<string, unknown> }, // deno-lint-ignore no-explicit-any
+  supabase: any) {
   const { id, method, params } = body;
 
   switch (method) {
+    // ── Handshake for clients on earlier protocol versions ──
+    case "initialize": {
+      const requested = String(params?.protocolVersion || "");
+      return jsonRpcResult(id, {
+        protocolVersion: SUPPORTED_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSION,
+        capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } },
+        serverInfo: { name: "axiva", title: "AXIVA", version: "1.0.0" },
+      });
+    }
+
+    case "ping":
+      return jsonRpcResult(id, {});
+
     // ── Capability discovery ──
     case "tools/list":
       return jsonRpcResult(id, { tools: TOOLS });
@@ -386,7 +402,9 @@ serve(async (req) => {
       status: 401,
       headers: {
         "Content-Type": "application/json",
-        "WWW-Authenticate": `Bearer realm="axiva"`,
+        "WWW-Authenticate": `Bearer realm="axiva", resource_metadata="${SUPABASE_URL}/functions/v1/well-known-oauth"`,
+        "Access-Control-Allow-Origin": origin || "*",
+        "Access-Control-Expose-Headers": "WWW-Authenticate",
       },
     });
   }
@@ -415,6 +433,11 @@ serve(async (req) => {
       id: body.id,
       error: { code: -32020, message: `Header mismatch: Mcp-Method header '${mcpMethod}' does not match body method '${body.method}'` },
     }), { status: 400, headers: { "Content-Type": "application/json" } });
+  }
+
+  // Notifications carry no id and expect no reply
+  if (body.id === undefined && String(body.method).startsWith("notifications/")) {
+    return new Response(null, { status: 202, headers: { "Access-Control-Allow-Origin": origin || "*" } });
   }
 
   // Handle the request
