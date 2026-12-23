@@ -22,6 +22,20 @@
       "when": 1795573898179,
       "tag": "0002_restrict_selected_cache_and_vote_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798050091436,
+      "tag": "0003_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798050102351,
+      "tag": "0004_optimize_api_keys_rls",
+      "breakpoints": true
     }
   ]
 }
