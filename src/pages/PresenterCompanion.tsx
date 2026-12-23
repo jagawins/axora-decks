@@ -88,16 +88,17 @@ export default function PresenterCompanion() {
           setLoading(false);
           return;
         }
-        if (!response.project) {
+        const payload = response.data;
+        if (!payload?.project) {
           setError("Deck not found");
           setLoading(false);
           return;
         }
 
-        setTitle(response.project.title || "Untitled");
-        setNotes((response.project.notes as Record<string, string>) || {});
+        setTitle(payload.project.title || "Untitled");
+        setNotes((payload.project.notes as Record<string, string>) || {});
         setBlocks(
-          (response.blocks || []).map((b) => ({
+          (payload.blocks || []).map((b) => ({
             id: b.id,
             type: b.type as BlockType,
             content: (b.content || {}) as Record<string, unknown>,

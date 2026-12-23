@@ -686,6 +686,8 @@ function addBlockToSlide(
       break;
     }
   }
+
+  return slide;
 }
 
 export interface ExportPptxOptions {
@@ -734,26 +736,22 @@ export async function generatePptxBlob(opts: ExportPptxOptions): Promise<Blob> {
   }
 
   for (let i = 0; i < opts.blocks.length; i++) {
-    addBlockToSlide(pres, opts.blocks[i], brand, !!opts.showWatermark, i, totalSlides, opts.title);
+    const firstSlide = addBlockToSlide(pres, opts.blocks[i], brand, !!opts.showWatermark, i, totalSlides, opts.title);
 
     // Add QR code to the first slide (bottom-left corner)
     if (i === 0 && qrDataUrl) {
-      const slides = pres.slides;
-      const firstSlide = slides[slides.length - 1];
-      if (firstSlide) {
-        // QR code image
-        firstSlide.addImage({
-          data: qrDataUrl,
-          x: sx(0.3), y: sy(4.3), w: sx(0.7), h: sy(0.7),
-          rounding: true,
-        });
-        // Label below QR
-        firstSlide.addText("Scan for presenter view", {
-          x: sx(0.05), y: sy(5.0), w: sx(1.2), h: sy(0.25),
-          fontSize: 6, fontFace: "Calibri", color: "AAAAAA",
-          align: "center",
-        });
-      }
+      // QR code image
+      firstSlide.addImage({
+        data: qrDataUrl,
+        x: sx(0.3), y: sy(4.3), w: sx(0.7), h: sy(0.7),
+        rounding: true,
+      });
+      // Label below QR
+      firstSlide.addText("Scan for presenter view", {
+        x: sx(0.05), y: sy(5.0), w: sx(1.2), h: sy(0.25),
+        fontSize: 6, fontFace: "Calibri", color: "AAAAAA",
+        align: "center",
+      });
     }
   }
 
