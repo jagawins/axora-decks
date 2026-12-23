@@ -36,6 +36,13 @@
       "when": 1798050102351,
       "tag": "0004_optimize_api_keys_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798066523792,
+      "tag": "0005_template_themes",
+      "breakpoints": true
     }
   ]
 }
