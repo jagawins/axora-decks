@@ -74,7 +74,7 @@ describe("create draft round trip", () => {
       // @ts-expect-error deliberately invalid input
       visualsMode: "lasers",
       // @ts-expect-error deliberately invalid input
-      theme: "neon",
+      theme: "plasma",
       language: "kl-XX",
     });
     const draft = readCreateDraft();
