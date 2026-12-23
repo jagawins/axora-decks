@@ -30,6 +30,7 @@ const authServerMetadata = {
   issuer: ISSUER,
   authorization_endpoint: `${SUPABASE_URL}/functions/v1/oauth-authorize`,
   token_endpoint: `${SUPABASE_URL}/functions/v1/oauth-token`,
+  registration_endpoint: `${SUPABASE_URL}/functions/v1/oauth-register`,
   response_types_supported: ["code"],
   grant_types_supported: ["authorization_code"],
   code_challenge_methods_supported: ["S256"],

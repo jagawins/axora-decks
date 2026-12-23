@@ -30,6 +30,7 @@ const BodySchema = z.object({
   code: z.string().min(1).max(8192),
   code_verifier: z.string().min(43).max(128),
   redirect_uri: z.string().min(1).max(512),
+  client_id: z.string().max(128).optional(),
 });
 
 function secondsLeft(jwt: string): number {

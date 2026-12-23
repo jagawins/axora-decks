@@ -28,6 +28,7 @@ const json = (body: unknown, status = 200) =>
   });
 
 const RequestSchema = z.object({
+  client_id: z.string().max(128).optional().default(""),
   redirect_uri: z.string().refine(isAllowedRedirectUri, "redirect_uri is not allowed"),
   code_challenge: z.string().refine(isValidCodeChallenge, "code_challenge must be an S256 challenge"),
   code_challenge_method: z.literal("S256"),
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
       return json({ error: "unsupported_response_type" }, 400);
     }
     const parsed = RequestSchema.safeParse({
+      client_id: q.get("client_id") ?? "",
       redirect_uri: q.get("redirect_uri") ?? "",
       code_challenge: q.get("code_challenge") ?? "",
       code_challenge_method: q.get("code_challenge_method") ?? "S256",
