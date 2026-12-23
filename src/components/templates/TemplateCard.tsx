@@ -16,6 +16,7 @@ interface TemplateCardProps {
   category: string;
   tags: string[];
   isFeatured: boolean;
+  themeId?: string;
   previewBlocks?: TemplateBlock[];
   slideCount?: number;
   onSelect: (id: string) => void;
@@ -51,6 +52,7 @@ export function TemplateCard({
   category,
   tags,
   isFeatured,
+  themeId = 'classic',
   previewBlocks,
   slideCount,
   onSelect,
@@ -107,18 +109,20 @@ export function TemplateCard({
       onClick={handlePreview}
     >
       {/* Preview — real slide content or styled fallback */}
-      <div className="relative w-full aspect-[16/10] overflow-hidden bg-muted/10">
+      <div className="relative w-full aspect-video overflow-hidden bg-muted/10">
         {isVisible ? (
           hasRealBlocks ? (
             <div className="w-full h-full">
               <TemplatePreview
                 blocks={previewSlideBlocks}
+                themeId={themeId}
                 className="shadow-none border-0 rounded-none w-full h-full"
               />
             </div>
           ) : (
             <TemplatePreviewImage
               templateId={id}
+              themeId={themeId}
               blocks={previewBlocks || []}
               title={title}
               category={category}

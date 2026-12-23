@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -179,11 +179,12 @@ export function TemplatePreviewModal({
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
-        className="max-w-7xl w-[96vw] h-[92vh] flex flex-col p-0 gap-0 overflow-hidden border-border/50"
-        style={{ ...brandStyles, backgroundColor: 'hsl(220 20% 3%)' }}
+        className="max-w-7xl w-[96vw] h-[92dvh] flex flex-col p-0 gap-0 overflow-hidden border-border/50 bg-background text-foreground"
+        style={brandStyles}
+        aria-describedby={undefined}
       >
         {/* Header — cinematic dark */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-border/30 shrink-0 bg-card/50">
+        <div className="flex flex-wrap items-center justify-between gap-2 pl-4 pr-12 sm:pl-6 py-3.5 border-b border-border/30 shrink-0 bg-card">
           <div className="flex items-center gap-3 min-w-0">
             <Badge
               className="text-[10px] px-2.5 py-0.5 font-bold text-white border-0 shrink-0"
@@ -192,7 +193,7 @@ export function TemplatePreviewModal({
               {style.label}
             </Badge>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-foreground truncate">{template.title}</h2>
+              <DialogTitle className="text-base sm:text-lg font-semibold text-foreground">{template.title}</DialogTitle>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -218,9 +219,6 @@ export function TemplatePreviewModal({
                 {showBrand ? 'Brand On' : 'My Brand'}
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
-              <X className="h-4 w-4" />
-            </Button>
           </div>
         </div>
 
@@ -248,15 +246,16 @@ export function TemplatePreviewModal({
                     <button
                       key={i}
                       onClick={() => setCurrentSlide(i)}
+                      aria-label={`View slide ${i + 1}`}
                       className={cn(
-                        'relative w-full aspect-[16/10] rounded-lg overflow-hidden border-2 transition-all duration-200 shrink-0',
+                        'relative w-full aspect-video rounded-lg overflow-hidden border-2 transition-all duration-200 shrink-0',
                         i === currentSlide
                           ? 'border-accent shadow-md ring-1 ring-accent/30'
-                          : 'border-transparent hover:border-border opacity-50 hover:opacity-100'
+                          : 'border-transparent hover:border-border'
                       )}
                     >
                       <div className="w-full h-full bg-card">
-                        <TemplatePreview blocks={slideBlocks} className="shadow-none border-0 rounded-none" />
+                        <TemplatePreview blocks={slideBlocks} themeId={template.default_theme_id} className="shadow-none border-0 rounded-none" />
                       </div>
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-0.5">
                         <span className="text-[9px] text-white font-medium">{i + 1}</span>
@@ -295,6 +294,7 @@ export function TemplatePreviewModal({
                   )}>
                     <TemplatePreview
                       blocks={slides[currentSlide]}
+                      themeId={template.default_theme_id}
                       className="shadow-2xl shadow-black/30 ring-1 ring-white/5"
                     />
                   </div>
@@ -338,8 +338,8 @@ export function TemplatePreviewModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-t border-border/30 shrink-0 bg-card/50">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-border/30 shrink-0 bg-card">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
             <button onClick={onClose} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               ← Back to Templates
             </button>
@@ -352,11 +352,12 @@ export function TemplatePreviewModal({
 
           {/* Slide dots */}
           {totalSlides > 1 && totalSlides <= 20 && (
-            <div className="flex gap-1.5">
+            <div className="hidden sm:flex gap-1.5">
               {slides.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => setCurrentSlide(i)}
+                  aria-label={`Go to slide ${i + 1}`}
                   className={cn(
                     'rounded-full transition-all duration-200',
                     i === currentSlide

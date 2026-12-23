@@ -579,7 +579,7 @@
 .theme-slate_blue {
   --deck-bg: hsl(222 30% 14%);
   --deck-fg: hsl(215 60% 93%);
-  --deck-muted: hsl(218 18% 52%);
+  --deck-muted: hsl(218 18% 65%);
   --deck-border: hsl(222 25% 24%);
   --deck-accent: hsl(217 91% 60%);
 }

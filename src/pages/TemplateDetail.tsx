@@ -189,7 +189,7 @@ export default function TemplateDetail() {
             <div className="rounded-2xl border border-border/50 bg-card overflow-hidden shadow-xl shadow-black/10">
               <div className="aspect-video">
                 {slides.length > 0 ? (
-                  <TemplatePreview blocks={slides[activeSlide]} className="shadow-none border-0 rounded-none w-full h-full" />
+                  <TemplatePreview blocks={slides[activeSlide]} themeId={template.default_theme_id} className="shadow-none border-0 rounded-none w-full h-full" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground">Loading slides...</div>
                 )}
@@ -206,13 +206,13 @@ export default function TemplateDetail() {
                     key={i}
                     onClick={() => setActiveSlide(i)}
                     className={cn(
-                      'relative shrink-0 w-36 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all duration-200',
+                      'relative shrink-0 w-36 aspect-video rounded-xl overflow-hidden border-2 transition-all duration-200',
                       i === activeSlide
                         ? 'border-accent ring-1 ring-accent/30 shadow-md'
                         : 'border-border/30 opacity-60 hover:opacity-100 hover:border-border'
                     )}
                   >
-                    <TemplatePreview blocks={slideBlocks} className="shadow-none border-0 rounded-none w-full h-full" />
+                    <TemplatePreview blocks={slideBlocks} themeId={template.default_theme_id} className="shadow-none border-0 rounded-none w-full h-full" />
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-2 py-0.5">
                       <span className="text-[10px] text-white font-medium">Slide {i + 1}</span>
                     </div>
@@ -310,10 +310,11 @@ export default function TemplateDetail() {
                     to={`/template/${t.slug}`}
                     className="group rounded-2xl overflow-hidden border border-border/50 bg-card hover:border-accent/30 hover:shadow-lg transition-all duration-300"
                   >
-                    <div className="aspect-[16/10] overflow-hidden">
+                    <div className="aspect-video overflow-hidden">
                       {t.preview_blocks && t.preview_blocks.length > 0 ? (
                         <TemplatePreview
                           blocks={t.preview_blocks.slice(0, 3)}
+                          themeId={t.default_theme_id}
                           className="shadow-none border-0 rounded-none w-full h-full"
                         />
                       ) : (

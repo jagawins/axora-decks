@@ -14,42 +14,6 @@ interface TemplatePreviewImageProps {
   className?: string;
 }
 
-// Curated background styles for cover slides — diverse, bold, Gamma-competitive
-const COVER_STYLES = [
-  // Light & bold
-  { bg: 'linear-gradient(135deg, #fef2f2 0%, #fce7f3 50%, #fdf2f8 100%)', text: '#1a1a2e', sub: '#be185d' },   // Coral/Rose
-  { bg: 'linear-gradient(145deg, #faf5ff 0%, #ede9fe 50%, #e0e7ff 100%)', text: '#1e1b4b', sub: '#7c3aed' },   // Lavender
-  { bg: 'linear-gradient(140deg, #ecfdf5 0%, #d1fae5 50%, #dcfce7 100%)', text: '#064e3b', sub: '#059669' },   // Moss/Mint
-  { bg: 'linear-gradient(135deg, #fff7ed 0%, #fed7aa 50%, #fef3c7 100%)', text: '#431407', sub: '#d97706' },   // Apricot/Warm
-  { bg: 'linear-gradient(130deg, #f0f9ff 0%, #e0f2fe 50%, #cffafe 100%)', text: '#0c4a6e', sub: '#0284c7' },   // Arctic/Sky
-  { bg: 'linear-gradient(145deg, #fefce8 0%, #ecfccb 50%, #d9f99d 100%)', text: '#365314', sub: '#65a30d' },   // Citrus
-  { bg: 'linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #f5d0fe 100%)', text: '#701a75', sub: '#c026d3' },   // Candy/Pink
-  { bg: 'linear-gradient(140deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%)', text: '#78350f', sub: '#b45309' },   // Sand/Gold
-  // Dark & dramatic
-  { bg: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%)', text: '#e0e7ff', sub: '#818cf8' },   // Midnight/Indigo
-  { bg: 'linear-gradient(145deg, #0a0a0a 0%, #171717 50%, #262626 100%)', text: '#fafafa', sub: '#a3a3a3' },   // Ink/Black
-  { bg: 'linear-gradient(140deg, #1c1917 0%, #44403c 50%, #57534e 100%)', text: '#fef3c7', sub: '#f59e0b' },   // Terracotta
-  { bg: 'linear-gradient(130deg, #0f172a 0%, #1e3a5f 60%, #1d4ed8 100%)', text: '#dbeafe', sub: '#60a5fa' },   // Slate Blue
-  { bg: 'linear-gradient(135deg, #0c4a6e 0%, #155e75 50%, #164e63 100%)', text: '#ecfeff', sub: '#22d3ee' },   // Ocean/Teal
-  { bg: 'linear-gradient(145deg, #1a0a0a 0%, #4c0519 50%, #831843 100%)', text: '#fce7f3', sub: '#f472b6' },   // Wine/Rose Dark
-  { bg: 'linear-gradient(140deg, #052e16 0%, #064e3b 50%, #065f46 100%)', text: '#d1fae5', sub: '#34d399' },   // Forest
-  { bg: 'linear-gradient(135deg, #1f2937 0%, #374151 50%, #4b5563 100%)', text: '#f9fafb', sub: '#9ca3af' },   // Graphite
-  // Gradient highlights (like Gamma's Sunburst, Standard Deviation)
-  { bg: 'linear-gradient(135deg, #f97316 0%, #ef4444 50%, #ec4899 100%)', text: '#ffffff', sub: '#fecdd3' },   // Sunset gradient
-  { bg: 'linear-gradient(145deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%)', text: '#ffffff', sub: '#c7d2fe' },   // Purple-blue
-  { bg: 'linear-gradient(140deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%)', text: '#ffffff', sub: '#d1fae5' },   // Green-blue
-  { bg: 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ef4444 100%)', text: '#ffffff', sub: '#fef3c7' },   // Warm gradient
-];
-
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash) + str.charCodeAt(i);
-    hash |= 0;
-  }
-  return Math.abs(hash);
-}
-
 // ── Category-specific abstract visuals (scale-friendly, no text) ────────────
 
 function StrategyVisual({ accent }: { accent: string }) {
@@ -88,7 +52,7 @@ function BoardVisual({ accent }: { accent: string }) {
         <div
           key={i}
           className="rounded-md"
-          style={{ backgroundColor: accent, opacity: op, border: `1px solid ${accent}30` }}
+          style={{ backgroundColor: accent, opacity: op, border: '1px solid var(--deck-border)' }}
         />
       ))}
     </div>
@@ -171,7 +135,7 @@ function GeneralVisual({ accent }: { accent: string }) {
         <div
           key={i}
           className="rounded-lg"
-          style={{ backgroundColor: accent, opacity: op, border: `1px solid ${accent}20` }}
+          style={{ backgroundColor: accent, opacity: op, border: '1px solid var(--deck-border)' }}
         />
       ))}
     </div>
@@ -195,7 +159,7 @@ const VISUAL_MAP: Record<TemplateVisualCategory, React.FC<{ accent: string }>> =
  */
 export function TemplatePreviewImage({
   templateId,
-  themeId,
+  themeId = 'classic',
   previewUrl,
   blocks,
   title,
@@ -214,16 +178,15 @@ export function TemplatePreviewImage({
   const displayTitle = title || extractTitle(blocks) || 'Untitled Template';
   const subtitle = extractSubtitle(blocks, displayTitle);
 
-  const hash = hashString(templateId);
-  const styleIndex = hash % COVER_STYLES.length;
-  const coverStyle = COVER_STYLES[styleIndex];
+  const coverStyle = { bg: 'var(--deck-bg)', text: 'var(--deck-fg)', sub: 'var(--deck-muted)' };
   const visualCat = inferVisualCategory(category || '', tags);
-  const catStyle = getCategoryStyle(visualCat);
+  const catStyle = { ...getCategoryStyle(visualCat), accent: 'var(--deck-accent)' };
   const Visual = VISUAL_MAP[visualCat];
 
   return (
     <div
-      className={cn("relative aspect-video w-full overflow-hidden select-none", className)}
+      className={cn(`theme-${themeId}`, "relative aspect-video w-full overflow-hidden select-none", className)}
+      data-theme={themeId}
       style={{ background: coverStyle.bg }}
     >
       {/* Subtle noise texture */}
@@ -241,9 +204,9 @@ export function TemplatePreviewImage({
             <div
               className="inline-flex self-start px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wide uppercase mb-2.5"
               style={{
-                backgroundColor: catStyle.accent + '22',
+                backgroundColor: 'color-mix(in srgb, var(--deck-accent) 12%, var(--deck-bg))',
                 color: catStyle.accent,
-                border: `1px solid ${catStyle.accent}35`,
+                border: '1px solid var(--deck-border)',
               }}
             >
               {catStyle.label}
@@ -290,7 +253,7 @@ export function TemplatePreviewImage({
           {/* Divider line */}
           <div
             className="absolute top-[15%] bottom-[15%] left-0 w-px"
-            style={{ backgroundColor: catStyle.accent + '20' }}
+            style={{ backgroundColor: 'var(--deck-border)' }}
           />
           <Visual accent={catStyle.accent} />
         </div>

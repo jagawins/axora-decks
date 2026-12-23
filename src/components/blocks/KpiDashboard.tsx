@@ -108,7 +108,7 @@ export function KpiDashboard({ payload, className = '' }: VisualBlockProps<KpiDa
           return (
             <div
               key={i}
-              className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 flex flex-col justify-between gap-2"
+              className="rounded-xl border border-[var(--deck-border,hsl(var(--border)))] bg-[var(--deck-bg,hsl(var(--card)))] p-4 flex flex-col justify-between gap-2"
             >
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--deck-muted,hsl(var(--muted-foreground)))]">
                 {card.title}

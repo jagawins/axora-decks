@@ -42,21 +42,23 @@ export function TemplatePreview({ blocks, themeId = 'classic', className = '' }:
   return (
     <div
       ref={containerRef}
-      className={`relative w-full bg-background rounded-lg overflow-hidden shadow-md ${className}`}
+      className={`theme-${themeId} relative w-full bg-[var(--deck-bg)] text-[var(--deck-fg)] rounded-lg overflow-hidden shadow-md ${className}`}
       style={{ aspectRatio: '16 / 9' }}
       data-theme={themeId}
     >
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
         <div
-          className="shrink-0"
+          className="absolute shrink-0"
           style={{
             transform: `scale(${scale})`,
+            left: `calc((100% - ${DESIGN_WIDTH * scale}px) / 2)`,
+            top: `calc((100% - ${DESIGN_HEIGHT * scale}px) / 2)`,
             width: `${DESIGN_WIDTH}px`,
             height: `${DESIGN_HEIGHT}px`,
             transformOrigin: 'top left',
           }}
         >
-          <div className="w-full h-full flex flex-col gap-5 px-12 py-10 bg-background overflow-hidden">
+          <div className="w-full h-full flex flex-col gap-5 px-12 py-10 bg-[var(--deck-bg)] overflow-hidden">
             {blocks.length === 0 ? (
               <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
                 Empty template

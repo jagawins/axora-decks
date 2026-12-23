@@ -202,10 +202,11 @@ export default function Templates() {
                         to={`/template/${t.slug}`}
                         className="group relative rounded-2xl overflow-hidden border border-border/50 bg-card hover:border-accent/30 hover:shadow-xl hover:shadow-accent/5 transition-all duration-300 hover:scale-[1.01]"
                       >
-                        <div className="aspect-[16/10] overflow-hidden">
+                        <div className="aspect-video overflow-hidden">
                           {t.preview_blocks && t.preview_blocks.length > 0 ? (
                             <TemplatePreview
                               blocks={t.preview_blocks.slice(0, 3)}
+                              themeId={t.default_theme_id}
                               className="shadow-none border-0 rounded-none w-full h-full"
                             />
                           ) : (

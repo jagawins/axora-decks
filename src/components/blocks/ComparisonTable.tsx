@@ -13,6 +13,10 @@ export function ComparisonTable({
   className 
 }: VisualBlockProps<ComparisonTablePayload>) {
   const { title, headers = [], rows = [], highlightColumn } = payload;
+  // Older templates store the label as the first cell of an array row.
+  const normalizedRows = rows.map((row) => Array.isArray(row)
+    ? { label: row[0], values: row.slice(1) }
+    : row);
 
   const renderValue = (value: string | boolean) => {
     if (typeof value === 'boolean') {
@@ -72,7 +76,7 @@ export function ComparisonTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, rowIndex) => (
+            {normalizedRows.map((row, rowIndex) => (
               <tr 
                 key={rowIndex}
                 className="border-b border-[var(--deck-border,hsl(var(--border)))] last:border-b-0 hover:bg-[var(--deck-muted,hsl(var(--muted)))]/5 transition-colors"
