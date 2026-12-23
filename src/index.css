@@ -486,6 +486,136 @@
   --deck-accent: hsl(222.2 47.4% 11.2%);
 }
 
+.theme-ocean {
+  --deck-bg: hsl(192 70% 12%);
+  --deck-fg: hsl(185 60% 95%);
+  --deck-muted: hsl(187 25% 55%);
+  --deck-border: hsl(192 40% 22%);
+  --deck-accent: hsl(174 72% 56%);
+}
+
+.theme-rose {
+  --deck-bg: hsl(350 100% 97%);
+  --deck-fg: hsl(345 60% 15%);
+  --deck-muted: hsl(350 15% 50%);
+  --deck-border: hsl(350 50% 90%);
+  --deck-accent: hsl(346 77% 50%);
+}
+
+.theme-forest {
+  --deck-bg: hsl(152 60% 8%);
+  --deck-fg: hsl(140 50% 93%);
+  --deck-muted: hsl(145 15% 50%);
+  --deck-border: hsl(150 30% 18%);
+  --deck-accent: hsl(142 71% 45%);
+}
+
+.theme-sunset {
+  --deck-bg: hsl(15 60% 8%);
+  --deck-fg: hsl(35 90% 95%);
+  --deck-muted: hsl(20 30% 55%);
+  --deck-border: hsl(15 40% 18%);
+  --deck-accent: hsl(25 95% 53%);
+}
+
+/* ── Bold themes (Gamma-competitive) ── */
+
+.theme-coral {
+  --deck-bg: hsl(13 90% 96%);
+  --deck-fg: hsl(10 50% 12%);
+  --deck-muted: hsl(12 20% 45%);
+  --deck-border: hsl(13 60% 88%);
+  --deck-accent: hsl(5 85% 60%);
+}
+
+.theme-lavender {
+  --deck-bg: hsl(260 60% 96%);
+  --deck-fg: hsl(258 50% 15%);
+  --deck-muted: hsl(260 15% 48%);
+  --deck-border: hsl(260 40% 88%);
+  --deck-accent: hsl(262 83% 58%);
+}
+
+.theme-neon {
+  --deck-bg: hsl(160 30% 7%);
+  --deck-fg: hsl(80 90% 90%);
+  --deck-muted: hsl(120 15% 50%);
+  --deck-border: hsl(140 25% 18%);
+  --deck-accent: hsl(142 76% 50%);
+}
+
+.theme-terracotta {
+  --deck-bg: hsl(25 55% 12%);
+  --deck-fg: hsl(35 60% 92%);
+  --deck-muted: hsl(28 25% 52%);
+  --deck-border: hsl(25 35% 22%);
+  --deck-accent: hsl(18 80% 55%);
+}
+
+.theme-arctic {
+  --deck-bg: hsl(200 50% 97%);
+  --deck-fg: hsl(210 50% 12%);
+  --deck-muted: hsl(205 15% 48%);
+  --deck-border: hsl(200 35% 88%);
+  --deck-accent: hsl(199 89% 48%);
+}
+
+.theme-wine {
+  --deck-bg: hsl(345 55% 10%);
+  --deck-fg: hsl(340 30% 92%);
+  --deck-muted: hsl(342 18% 50%);
+  --deck-border: hsl(345 35% 20%);
+  --deck-accent: hsl(340 82% 52%);
+}
+
+.theme-citrus {
+  --deck-bg: hsl(55 95% 95%);
+  --deck-fg: hsl(80 40% 12%);
+  --deck-muted: hsl(60 15% 42%);
+  --deck-border: hsl(55 60% 82%);
+  --deck-accent: hsl(80 75% 40%);
+}
+
+.theme-slate_blue {
+  --deck-bg: hsl(222 30% 14%);
+  --deck-fg: hsl(215 60% 93%);
+  --deck-muted: hsl(218 18% 52%);
+  --deck-border: hsl(222 25% 24%);
+  --deck-accent: hsl(217 91% 60%);
+}
+
+.theme-candy {
+  --deck-bg: hsl(320 70% 96%);
+  --deck-fg: hsl(325 45% 15%);
+  --deck-muted: hsl(320 15% 48%);
+  --deck-border: hsl(320 50% 88%);
+  --deck-accent: hsl(322 80% 55%);
+}
+
+.theme-moss {
+  --deck-bg: hsl(90 40% 95%);
+  --deck-fg: hsl(100 35% 12%);
+  --deck-muted: hsl(95 12% 42%);
+  --deck-border: hsl(90 25% 82%);
+  --deck-accent: hsl(145 55% 38%);
+}
+
+.theme-ink {
+  --deck-bg: hsl(0 0% 5%);
+  --deck-fg: hsl(0 0% 95%);
+  --deck-muted: hsl(0 0% 50%);
+  --deck-border: hsl(0 0% 15%);
+  --deck-accent: hsl(0 0% 100%);
+}
+
+.theme-apricot {
+  --deck-bg: hsl(30 80% 95%);
+  --deck-fg: hsl(25 45% 12%);
+  --deck-muted: hsl(28 18% 45%);
+  --deck-border: hsl(30 50% 85%);
+  --deck-accent: hsl(22 90% 50%);
+}
+
 /* Slide transitions */
 @keyframes deck-slide-in {
   from { opacity: 0; transform: translateY(8px); }

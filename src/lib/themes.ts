@@ -1,14 +1,33 @@
-export type ThemeId = "classic" | "midnight" | "sand" | "graphite" | "ocean" | "rose" | "forest" | "sunset";
+export type ThemeId =
+  | "classic" | "midnight" | "sand" | "graphite"
+  | "ocean" | "rose" | "forest" | "sunset"
+  | "coral" | "lavender" | "neon" | "terracotta"
+  | "arctic" | "wine" | "citrus" | "slate_blue"
+  | "candy" | "moss" | "ink" | "apricot";
 
 export const THEMES: Record<ThemeId, { label: string; preview: string }> = {
-  classic: { label: "Classic", preview: "from-slate-900 to-slate-800" },
-  midnight: { label: "Midnight", preview: "from-indigo-950 to-violet-950" },
-  sand: { label: "Sand", preview: "from-amber-50 to-orange-50" },
-  graphite: { label: "Graphite", preview: "from-neutral-800 to-zinc-900" },
-  ocean: { label: "Ocean", preview: "from-cyan-900 to-teal-900" },
-  rose: { label: "Rose", preview: "from-rose-50 to-pink-50" },
-  forest: { label: "Forest", preview: "from-emerald-950 to-green-950" },
-  sunset: { label: "Sunset", preview: "from-orange-500 to-purple-600" },
+  // ── Original themes ──
+  classic:    { label: "Classic",     preview: "from-white to-slate-50" },
+  midnight:   { label: "Midnight",    preview: "from-indigo-950 to-violet-950" },
+  sand:       { label: "Sand",        preview: "from-amber-50 to-orange-50" },
+  graphite:   { label: "Graphite",    preview: "from-zinc-100 to-neutral-200" },
+  ocean:      { label: "Ocean",       preview: "from-cyan-800 to-teal-900" },
+  rose:       { label: "Rose",        preview: "from-rose-50 to-pink-100" },
+  forest:     { label: "Forest",      preview: "from-emerald-900 to-green-950" },
+  sunset:     { label: "Sunset",      preview: "from-orange-400 to-purple-600" },
+  // ── Bold new themes (Gamma-competitive) ──
+  coral:      { label: "Coral",       preview: "from-rose-400 to-orange-300" },
+  lavender:   { label: "Lavender",    preview: "from-violet-200 to-indigo-100" },
+  neon:       { label: "Neon",        preview: "from-lime-400 to-emerald-500" },
+  terracotta: { label: "Terracotta",  preview: "from-orange-700 to-amber-800" },
+  arctic:     { label: "Arctic",      preview: "from-sky-100 to-cyan-50" },
+  wine:       { label: "Wine",        preview: "from-rose-900 to-red-950" },
+  citrus:     { label: "Citrus",      preview: "from-yellow-300 to-lime-400" },
+  slate_blue: { label: "Slate Blue",  preview: "from-slate-700 to-blue-900" },
+  candy:      { label: "Candy",       preview: "from-pink-400 to-fuchsia-500" },
+  moss:       { label: "Moss",        preview: "from-lime-100 to-green-200" },
+  ink:        { label: "Ink",         preview: "from-gray-950 to-zinc-900" },
+  apricot:    { label: "Apricot",     preview: "from-orange-200 to-amber-100" },
 };
 
 export const DEFAULT_THEME: ThemeId = "classic";
