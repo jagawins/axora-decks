@@ -11,7 +11,8 @@
         "business deck"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "slate_blue"
     },
     {
       "slug": "strategy-narrative",
@@ -24,7 +25,8 @@
         "alignment"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "midnight"
     },
     {
       "slug": "annual-operating-plan",
@@ -37,7 +39,8 @@
         "execution"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ink"
     },
     {
       "slug": "okrs-qbr",
@@ -50,7 +53,8 @@
         "metrics"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "graphite"
     },
     {
       "slug": "transformation-roadmap",
@@ -63,7 +67,8 @@
         "priorities"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ocean"
     },
     {
       "slug": "operating-model",
@@ -76,7 +81,8 @@
         "governance"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "wine"
     },
     {
       "slug": "change-management",
@@ -89,7 +95,8 @@
         "adoption"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "terracotta"
     },
     {
       "slug": "board-update",
@@ -102,7 +109,8 @@
         "risk"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "forest"
     },
     {
       "slug": "m-and-a-brief",
@@ -115,7 +123,8 @@
         "strategy"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "slate_blue"
     },
     {
       "slug": "stakeholder-alignment",
@@ -128,7 +137,8 @@
         "decision"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "midnight"
     },
     {
       "slug": "project-kickoff",
@@ -141,7 +151,8 @@
         "pmo"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "moss"
     },
     {
       "slug": "weekly-status",
@@ -154,7 +165,8 @@
         "progress"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "steering-committee",
@@ -167,7 +179,8 @@
         "decisions"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "apricot"
     },
     {
       "slug": "risk-register",
@@ -180,7 +193,8 @@
         "raids"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "lavender"
     },
     {
       "slug": "decision-memo",
@@ -193,7 +207,8 @@
         "approval"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "terracotta"
     },
     {
       "slug": "program-charter",
@@ -206,7 +221,8 @@
         "owners"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "rose"
     },
     {
       "slug": "raid-log",
@@ -219,7 +235,8 @@
         "dependencies"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "graphite"
     },
     {
       "slug": "process-improvement",
@@ -232,7 +249,8 @@
         "improvement"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "sand"
     },
     {
       "slug": "implementation-plan",
@@ -245,7 +263,8 @@
         "plan"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "moss"
     },
     {
       "slug": "postmortem",
@@ -258,7 +277,8 @@
         "lessons learned"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "product-roadmap",
@@ -271,7 +291,8 @@
         "delivery"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "ocean"
     },
     {
       "slug": "mvp-definition",
@@ -284,7 +305,8 @@
         "requirements"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ink"
     },
     {
       "slug": "feature-prioritization",
@@ -297,7 +319,8 @@
         "backlog"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "forest"
     },
     {
       "slug": "architecture-overview",
@@ -310,7 +333,8 @@
         "components"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "moss"
     },
     {
       "slug": "api-platform-overview",
@@ -323,7 +347,8 @@
         "integration"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "midnight"
     },
     {
       "slug": "security-review",
@@ -336,7 +361,8 @@
         "controls"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "neon"
     },
     {
       "slug": "integration-plan",
@@ -349,7 +375,8 @@
         "dependencies"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "tech-debt-plan",
@@ -362,7 +389,8 @@
         "reliability"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "slate_blue"
     },
     {
       "slug": "release-notes",
@@ -375,7 +403,8 @@
         "what changed"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ocean"
     },
     {
       "slug": "engineering-qbr",
@@ -388,7 +417,8 @@
         "delivery"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ink"
     },
     {
       "slug": "gtm-strategy",
@@ -401,7 +431,8 @@
         "positioning"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "lavender"
     },
     {
       "slug": "sales-playbook",
@@ -414,7 +445,8 @@
         "messaging"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "pipeline-review",
@@ -427,7 +459,8 @@
         "deals"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "coral"
     },
     {
       "slug": "quarterly-marketing",
@@ -440,7 +473,8 @@
         "channels"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "sunset"
     },
     {
       "slug": "campaign-report",
@@ -453,7 +487,8 @@
         "roi"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "persona-brief",
@@ -466,7 +501,8 @@
         "buyer"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "apricot"
     },
     {
       "slug": "case-study",
@@ -479,7 +515,8 @@
         "outcomes"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "citrus"
     },
     {
       "slug": "competitive-battlecard",
@@ -492,7 +529,8 @@
         "positioning"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "rose"
     },
     {
       "slug": "pricing-packaging",
@@ -505,7 +543,8 @@
         "tiers"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "lavender"
     },
     {
       "slug": "renewal-qbr",
@@ -518,7 +557,8 @@
         "retention"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "startup-pitch-12",
@@ -531,7 +571,8 @@
         "startup"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "coral"
     },
     {
       "slug": "investor-update",
@@ -544,7 +585,8 @@
         "runway"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "sunset"
     },
     {
       "slug": "market-sizing",
@@ -557,7 +599,8 @@
         "som"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "neon"
     },
     {
       "slug": "problem-solution",
@@ -570,7 +613,8 @@
         "story"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "traction-metrics",
@@ -583,7 +627,8 @@
         "growth"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "citrus"
     },
     {
       "slug": "unit-economics",
@@ -596,7 +641,8 @@
         "cac"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "apricot"
     },
     {
       "slug": "fundraising-memo",
@@ -609,7 +655,8 @@
         "terms"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "lavender"
     },
     {
       "slug": "team-hiring",
@@ -622,7 +669,8 @@
         "org"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "rose"
     },
     {
       "slug": "partnership-strategy",
@@ -635,7 +683,8 @@
         "alliances"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "coral"
     },
     {
       "slug": "launch-plan",
@@ -648,7 +697,8 @@
         "timeline"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "sunset"
     },
     {
       "slug": "ai-deck-generator",
@@ -661,7 +711,8 @@
         "workflow"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "ink"
     },
     {
       "slug": "powerpoint-ai",
@@ -674,7 +725,8 @@
         "slides"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "slate_blue"
     },
     {
       "slug": "gamma-alternative",
@@ -687,7 +739,8 @@
         "comparison"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "ocean"
     },
     {
       "slug": "ai-strategy",
@@ -700,7 +753,8 @@
         "roadmap"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "wine"
     },
     {
       "slug": "genai-use-cases",
@@ -713,7 +767,8 @@
         "prioritization"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "forest"
     },
     {
       "slug": "data-strategy",
@@ -726,7 +781,8 @@
         "platform"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "rag-architecture",
@@ -739,7 +795,8 @@
         "retrieval"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "neon"
     },
     {
       "slug": "model-evaluation",
@@ -752,7 +809,8 @@
         "quality"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "midnight"
     },
     {
       "slug": "ai-governance",
@@ -765,7 +823,8 @@
         "controls"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ink"
     },
     {
       "slug": "ai-maturity",
@@ -778,7 +837,8 @@
         "capability"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "slate_blue"
     },
     {
       "slug": "crisis-communication-deck",
@@ -792,7 +852,8 @@
         "town hall"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ocean"
     },
     {
       "slug": "succession-planning",
@@ -806,7 +867,8 @@
         "planning"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "wine"
     },
     {
       "slug": "company-vision-deck",
@@ -820,7 +882,8 @@
         "culture"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "terracotta"
     },
     {
       "slug": "budget-approval-deck",
@@ -834,7 +897,8 @@
         "resources"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "forest"
     },
     {
       "slug": "diversity-inclusion-report",
@@ -849,7 +913,8 @@
         "report"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "slate_blue"
     },
     {
       "slug": "series-a-pitch-deck",
@@ -863,7 +928,8 @@
         "VC"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "sunset"
     },
     {
       "slug": "series-b-growth-deck",
@@ -877,7 +943,8 @@
         "fundraising"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "neon"
     },
     {
       "slug": "angel-investor-deck",
@@ -891,7 +958,8 @@
         "early stage"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "ycombinator-application-deck",
@@ -905,7 +973,8 @@
         "startup"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "citrus"
     },
     {
       "slug": "exit-strategy-deck",
@@ -919,7 +988,8 @@
         "acquisition"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "apricot"
     },
     {
       "slug": "product-launch-deck",
@@ -933,7 +1003,8 @@
         "marketing"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "lavender"
     },
     {
       "slug": "brand-strategy-deck",
@@ -947,7 +1018,8 @@
         "identity"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "customer-onboarding-deck",
@@ -961,7 +1033,8 @@
         "training"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "coral"
     },
     {
       "slug": "annual-marketing-plan",
@@ -975,7 +1048,8 @@
         "strategy"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "sunset"
     },
     {
       "slug": "sales-enablement-deck",
@@ -989,7 +1063,8 @@
         "ICP"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "design-review-deck",
@@ -1004,7 +1079,8 @@
         "product"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "slate_blue"
     },
     {
       "slug": "api-documentation-deck",
@@ -1018,7 +1094,8 @@
         "integration"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ocean"
     },
     {
       "slug": "system-migration-plan",
@@ -1032,7 +1109,8 @@
         "infrastructure"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ink"
     },
     {
       "slug": "incident-response-deck",
@@ -1046,7 +1124,8 @@
         "security"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "forest"
     },
     {
       "slug": "performance-benchmark-deck",
@@ -1060,7 +1139,8 @@
         "metrics"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "moss"
     },
     {
       "slug": "vendor-evaluation-deck",
@@ -1074,7 +1154,8 @@
         "comparison"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "graphite"
     },
     {
       "slug": "change-readiness-assessment",
@@ -1088,7 +1169,8 @@
         "transformation"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "sand"
     },
     {
       "slug": "quarterly-ops-review",
@@ -1102,7 +1184,8 @@
         "performance"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "moss"
     },
     {
       "slug": "compliance-audit-deck",
@@ -1116,7 +1199,8 @@
         "risk"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "arctic"
     },
     {
       "slug": "data-privacy-impact",
@@ -1131,7 +1215,8 @@
         "compliance"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "ocean"
     },
     {
       "slug": "ml-model-deployment-deck",
@@ -1145,7 +1230,8 @@
         "machine learning"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "wine"
     },
     {
       "slug": "analytics-dashboard-review",
@@ -1159,7 +1245,8 @@
         "data"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "forest"
     },
     {
       "slug": "ai-ethics-framework",
@@ -1174,7 +1261,8 @@
         "governance"
       ],
       "thumbnail_url": null,
-      "is_featured": false
+      "is_featured": false,
+      "theme": "candy"
     },
     {
       "slug": "smart-slides-datacenter",
@@ -1190,7 +1278,8 @@
         "solution sizing"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "midnight"
     },
     {
       "slug": "smart-slides-voice-pricing",
@@ -1206,7 +1295,8 @@
         "live"
       ],
       "thumbnail_url": null,
-      "is_featured": true
+      "is_featured": true,
+      "theme": "sunset"
     }
   ],
   "template_blocks": [
