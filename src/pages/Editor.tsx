@@ -1541,6 +1541,45 @@ const Editor = () => {
             setHasUnsavedChanges(true);
           }}
           deckTitle={project?.title}
+          onVoiceAddSlide={async (transcript) => {
+            // Generate real slide content from voice transcript via AI
+            toast({ title: "Generating slide from voice...", description: "AI is turning your words into a slide." });
+            try {
+              const { data, error } = await invokeSignedIn("generate-block-content", {
+                body: {
+                  type: "list",
+                  prompt: transcript,
+                  context: `This is a voice-dictated slide for a deck titled "${project?.title || "Untitled"}". Turn the spoken content into a well-structured slide. Use the most appropriate block type. If the speaker listed items, make a list. If they gave a headline, make a heading. If they described data, structure it as a stat block or table.`,
+                },
+              });
+              if (error) throw error;
+              if (data?.content) {
+                const newBlock: Block = {
+                  id: crypto.randomUUID(),
+                  type: (data.type as BlockType) || "list",
+                  content: data.content,
+                  order_index: blocks.length,
+                };
+                setBlocks((prev) => [...prev, newBlock]);
+                setSelectedBlockId(newBlock.id);
+                setHasUnsavedChanges(true);
+                toast({ title: "Slide added", description: "Voice content turned into a slide." });
+              }
+            } catch (err) {
+              console.error("Voice slide generation failed:", err);
+              // Fallback: insert the transcript as a plain text block
+              const newBlock: Block = {
+                id: crypto.randomUUID(),
+                type: "text",
+                content: { text: transcript },
+                order_index: blocks.length,
+              };
+              setBlocks((prev) => [...prev, newBlock]);
+              setSelectedBlockId(newBlock.id);
+              setHasUnsavedChanges(true);
+              toast({ title: "Text block added", description: "AI generation failed. Added as plain text.", variant: "destructive" });
+            }
+          }}
         />
       </div>
 
