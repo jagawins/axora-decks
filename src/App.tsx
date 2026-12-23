@@ -24,6 +24,7 @@ const Preview = lazy(() => import("./pages/Preview"));
 const PublicPreview = lazy(() => import("./pages/PublicPreview"));
 const Print = lazy(() => import("./pages/Print"));
 const Present = lazy(() => import("./pages/Present"));
+const PresenterCompanion = lazy(() => import("./pages/PresenterCompanion"));
 const Create = lazy(() => import("./pages/Create"));
 const Templates = lazy(() => import("./pages/Templates"));
 const ExecutiveHub = lazy(() => import("./pages/ExecutiveHub"));
@@ -117,6 +118,7 @@ const App = () => (
                 <Route path="/print/:id" element={<Print />} />
                 <Route path="/p/:token" element={<PublicPreview />} />
                 <Route path="/present/:id" element={<Present />} />
+                <Route path="/present/companion/:token" element={<PresenterCompanion />} />
                 <Route path="/gamma-alternative" element={<GammaAlternative />} />
                 <Route path="/genspark-alternative" element={<GensparkAlternative />} />
                 <Route path="/powerpoint-ai" element={<PowerPointAI />} />

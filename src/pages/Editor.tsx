@@ -871,6 +871,7 @@ const Editor = () => {
         })),
         brandKit: project?.brand_kit as Record<string, unknown> | undefined,
         showWatermark: !isPaid,
+        shareToken: shareToken || undefined,
       });
 
       const url = URL.createObjectURL(blob);

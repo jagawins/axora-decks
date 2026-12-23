@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const CURRENT_VERSION = "2026.11b";
+const CURRENT_VERSION = "2026.12";
 const STORAGE_KEY = "axiva_whats_new_dismissed";
 
 interface Feature {
@@ -35,6 +35,15 @@ interface Feature {
 }
 
 const FEATURES: Feature[] = [
+  {
+    icon: Presentation,
+    badge: "NEW",
+    title: "Presenter Companion",
+    description: "Export to PowerPoint and a QR code appears on the first slide. Scan it with your phone to get speaker notes, next-slide preview, and a timer. No app to install. Present from any laptop, control from your pocket.",
+    color: "#F59E0B",
+    cta: "Try It",
+    href: "/features",
+  },
   {
     icon: FileText,
     badge: "NEW",
@@ -265,13 +274,14 @@ export default function WhatsNew() {
             {/* "No competitor has this" callout */}
             <div className="relative z-10 mt-4 text-center">
               <p className="text-[10px] text-muted-foreground">
-                {activeFeature === 0 ? "No presentation tool has meeting transcription built in" :
-                 activeFeature === 1 ? "No competitor has voice-powered slide adaptation" :
-                 activeFeature === 2 ? "No competitor has real-time adaptive slides" :
-                 activeFeature === 3 ? "No competitor has delivery coaching built in" :
-                 activeFeature === 4 ? "Replaces Slido as a separate tool" :
-                 activeFeature === 5 ? "Replaces PowerPoint + Slido + speaker notes" :
-                 activeFeature === 6 ? "All templates are AI-customizable" :
+                {activeFeature === 0 ? "No competitor puts presenter notes on your phone via QR" :
+                 activeFeature === 1 ? "No presentation tool has meeting transcription built in" :
+                 activeFeature === 2 ? "No competitor has voice-powered slide adaptation" :
+                 activeFeature === 3 ? "No competitor has real-time adaptive slides" :
+                 activeFeature === 4 ? "No competitor has delivery coaching built in" :
+                 activeFeature === 5 ? "Replaces Slido as a separate tool" :
+                 activeFeature === 6 ? "Replaces PowerPoint + Slido + speaker notes" :
+                 activeFeature === 7 ? "All templates are AI-customizable" :
                  "Every share is free marketing for you"}
               </p>
             </div>
