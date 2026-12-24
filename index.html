@@ -18,6 +18,14 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Keep remote font CSS out of the render-blocking stylesheet chain.
+         Optional Inter avoids repainting the homepage headline if fonts arrive late.
+         Deck fonts retain swap behaviour and all existing families/weights. -->
+    <link rel="stylesheet" media="print" onload="this.onload=null;this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=optional" />
+    <link rel="stylesheet" media="print" onload="this.onload=null;this.media='all'" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;family=DM+Sans:wght@300;400;500;600;700&amp;family=Source+Sans+Pro:wght@300;400;600;700&amp;family=IBM+Plex+Sans:wght@300;400;500;600;700&amp;display=swap" />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Playfair+Display:wght@400;500;600;700&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;family=DM+Sans:wght@300;400;500;600;700&amp;family=Source+Sans+Pro:wght@300;400;600;700&amp;family=IBM+Plex+Sans:wght@300;400;500;600;700&amp;display=swap" />
+    </noscript>
 
     <!-- iOS PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
