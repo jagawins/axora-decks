@@ -1,0 +1,65 @@
+/**
+ * TemplateSampler — Visual grid of template previews on the homepage.
+ * Shows 6 templates with their themed colors to demonstrate variety.
+ * Like Gamma's template grid that makes you want to click.
+ */
+
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const SAMPLE_TEMPLATES = [
+  { title: "Board Update", category: "Strategy", gradient: "from-slate-700 to-blue-900", text: "text-blue-100" },
+  { title: "Investor Pitch", category: "Startup", gradient: "from-rose-400 to-orange-300", text: "text-rose-950" },
+  { title: "Go-to-Market", category: "Sales", gradient: "from-yellow-300 to-lime-400", text: "text-green-950" },
+  { title: "Product Roadmap", category: "Product", gradient: "from-indigo-950 to-violet-950", text: "text-violet-200" },
+  { title: "Quarterly Review", category: "Operations", gradient: "from-violet-200 to-indigo-100", text: "text-indigo-950" },
+  { title: "AI Strategy", category: "AI & Data", gradient: "from-emerald-900 to-green-950", text: "text-emerald-200" },
+  { title: "Sales Enablement", category: "Sales", gradient: "from-pink-400 to-fuchsia-500", text: "text-white" },
+  { title: "Crisis Comms", category: "Leadership", gradient: "from-orange-700 to-amber-800", text: "text-amber-100" },
+];
+
+export default function TemplateSampler() {
+  return (
+    <section className="px-4 py-16 sm:py-20 border-t border-border/30">
+      <div className="container-wide">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              98 templates, all AI-customizable
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              Board decks, pitch decks, strategy briefs, and more. Each one adapts to your content.
+            </p>
+          </div>
+          <Button variant="outline" asChild className="gap-2">
+            <Link to="/templates">
+              Browse all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
+          {SAMPLE_TEMPLATES.map((t) => (
+            <Link
+              key={t.title}
+              to="/templates"
+              className="group relative aspect-[4/3] overflow-hidden rounded-xl transition-all hover:scale-[1.03] hover:shadow-xl"
+            >
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${t.gradient} flex flex-col justify-end p-4`}
+              >
+                <p className={`text-[10px] font-medium uppercase tracking-wider opacity-70 ${t.text}`}>
+                  {t.category}
+                </p>
+                <h3 className={`text-sm font-bold leading-tight sm:text-base ${t.text}`}>
+                  {t.title}
+                </h3>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

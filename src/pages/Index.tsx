@@ -1,8 +1,12 @@
 import { Helmet } from "react-helmet-async";
 import MarketingHeader from "@/components/MarketingHeader";
 import Hero from "@/components/landing/Hero";
-import ValueTriplet from "@/components/landing/ValueTriplet";
+import LogoCloud from "@/components/landing/LogoCloud";
+import StatsBar from "@/components/landing/StatsBar";
+import FeatureShowcase from "@/components/landing/FeatureShowcase";
+import TemplateSampler from "@/components/landing/TemplateSampler";
 import CompactPricing from "@/components/landing/CompactPricing";
+import FinalCTA from "@/components/landing/FinalCTA";
 import Footer from "@/components/landing/Footer";
 import AIChatbot from "@/components/AIChatbot";
 
@@ -19,7 +23,7 @@ const Index = () => {
         <meta property="og:title" content="AXIVA" />
         <meta
           property="og:description"
-          content="Turn your notes into a clear, presentation-ready deck with AXIVA."
+          content="Describe your deck in one sentence. AI builds consulting-grade slides with voice input, live polls, meeting notes, and delivery coaching. Under 15 seconds."
         />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -37,9 +41,26 @@ const Index = () => {
       <MarketingHeader />
 
       <main id="main-content">
+        {/* 1. Hero: headline + brief input + product proof */}
         <Hero />
-        <ValueTriplet />
+
+        {/* 2. Logo cloud: "Powered by" strip (builds credibility) */}
+        <LogoCloud />
+
+        {/* 3. Stats bar: key numbers that prove speed/scale */}
+        <StatsBar />
+
+        {/* 4. Features: 6 cards with bold color accents */}
+        <FeatureShowcase />
+
+        {/* 5. Templates: colorful grid that makes you want to click */}
+        <TemplateSampler />
+
+        {/* 6. Pricing: simple free vs pro */}
         <CompactPricing />
+
+        {/* 7. Final CTA: one clear action */}
+        <FinalCTA />
       </main>
 
       <Footer compact />
