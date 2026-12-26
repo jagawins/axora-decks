@@ -1,5 +1,6 @@
 - Signed-in edge function calls go through `invokeFunction`/`invokeSignedIn` in src/lib/supabase-function-client.ts — they refresh expiring sessions and surface the real error instead of "non-2xx".
 - Meeting summaries validate the signed-in user through a separately testable server-side helper before any AI call, preventing anonymous use of the paid service.
+- PowerPoint imports upload to the private `deck-imports` bucket under `<user id>/`, never a public bucket; `parse-pptx` reads as the signed-in user and always deletes the upload, and its pure parser lives in `parse-pptx/parse.ts` (tested in src/test) — uploaded decks are confidential.
 - The public help chat bubble calls the `help-chat` function (no sign-in), which holds the prompt and key server-side with input caps and a per-IP rate limit — never call AI providers from the browser.
 - The Claude/MCP sign-in is hand-written OAuth: `oauth-authorize` redirects to the in-app `/oauth/authorize` approval page, and all redirect-URI, PKCE and code rules live in `supabase/functions/_shared/oauth-code.ts` (tested in src/test) — never loosen the redirect allow-list or add a fallback for `OAUTH_SECRET`.
 - Load remote font stylesheets non-blockingly in index.html, never through src/index.css @import; homepage Inter uses font-display optional to avoid a late headline repaint.

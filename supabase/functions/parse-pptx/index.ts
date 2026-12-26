@@ -1,205 +1,104 @@
 /**
- * parse-pptx — Extract slide content from an uploaded .pptx file.
+ * parse-pptx — Extract slide text from a .pptx the signed-in user uploaded
+ * to their own folder in the private `deck-imports` bucket.
  *
- * Takes a storagePath to a .pptx file in Supabase storage,
- * unzips it, parses the XML slide content, and returns structured
- * blocks that can be inserted into an AXIVA project.
+ * Body: { storagePath: "<user id>/<file>.pptx", fileName?: string }
+ * Returns: { title, slides: [{ title, blocks }], slideCount, skippedSlides }
  *
- * PPTX files are ZIP archives containing XML files:
- * - ppt/slides/slide1.xml, slide2.xml, etc.
- * - Each slide has shape trees with text runs
+ * The upload is always removed afterwards, whether parsing succeeds or fails.
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { JSZip } from "https://esm.sh/jszip@3.10.1";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import JSZip from "npm:jszip@3.10.1";
+import { z } from "npm:zod@3";
+import { parsePptx, PptxParseError } from "./parse.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
-serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+const BodySchema = z.object({
+  storagePath: z.string().min(1).max(300),
+  fileName: z.string().max(255).optional(),
+});
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!token) return json({ error: "Unauthorized" }, 401);
+
+  // Acts as the signed-in user, so storage rules limit it to that user's files.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    { global: { headers: { Authorization: `Bearer ${token}` } } }
+  );
+
+  const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+  const userId = userData?.user?.id;
+  if (userErr || !userId) return json({ error: "Unauthorized" }, 401);
+
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const parsedBody = BodySchema.safeParse(raw);
+  if (!parsedBody.success) {
+    return json({ error: "Invalid request", fields: parsedBody.error.flatten().fieldErrors }, 400);
+  }
+  const { storagePath, fileName } = parsedBody.data;
+
+  if (!new RegExp(`^${userId}/[A-Za-z0-9._-]+\\.pptx$`).test(storagePath)) {
+    return json({ error: "storagePath must be a .pptx file in your own import folder" }, 400);
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const { storagePath, fileName } = await req.json();
-
-    if (!storagePath) {
-      return new Response(
-        JSON.stringify({ error: "storagePath is required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // Download the file from storage
     const { data: fileData, error: downloadErr } = await supabase.storage
-      .from("brand-logos")
+      .from("deck-imports")
       .download(storagePath);
-
     if (downloadErr || !fileData) {
-      return new Response(
-        JSON.stringify({ error: `Download failed: ${downloadErr?.message}` }),
+      return json({ error: "The uploaded file could not be found. Please upload it again." }, 404);
+    }
+    if (fileData.size > MAX_FILE_BYTES) {
+      return json({ error: "This file is larger than the 50 MB import limit." }, 413);
+    }
+
+    let zip: JSZip;
+    try {
+      zip = await JSZip.loadAsync(await fileData.arrayBuffer());
+    } catch {
+      return json({ error: "This file is not a valid PowerPoint .pptx file." }, 400);
+    }
+
+    try {
+      const result = await parsePptx(
         {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+          paths: Object.keys(zip.files),
+          read: (path) => zip.file(path)?.async("string") ?? Promise.resolve(null),
+        },
+        fileName
       );
+      return json(result);
+    } catch (err) {
+      if (err instanceof PptxParseError) return json({ error: err.message }, 400);
+      throw err;
     }
-
-    // Parse the PPTX (ZIP) file
-    const zip = new JSZip();
-    const contents = await zip.loadAsync(await fileData.arrayBuffer());
-
-    // Find slide files
-    const slideFiles: string[] = [];
-    contents.forEach((relativePath: string) => {
-      if (
-        relativePath.startsWith("ppt/slides/slide") &&
-        relativePath.endsWith(".xml")
-      ) {
-        slideFiles.push(relativePath);
-      }
-    });
-
-    // Sort by slide number
-    slideFiles.sort((a, b) => {
-      const numA = parseInt(a.match(/slide(\d+)/)?.[1] || "0");
-      const numB = parseInt(b.match(/slide(\d+)/)?.[1] || "0");
-      return numA - numB;
-    });
-
-    // Extract text from each slide's XML
-    const slides: Array<{
-      type: string;
-      content: Record<string, any>;
-      text: string;
-    }> = [];
-
-    for (const slidePath of slideFiles) {
-      const file = contents.file(slidePath);
-      if (!file) continue;
-
-      const xml = await file.async("string");
-
-      // Extract all text runs from the slide XML
-      // PPTX uses <a:t> tags for text content
-      const textRuns: string[] = [];
-      const textRegex = /<a:t[^>]*>([^<]*)<\/a:t>/g;
-      let match;
-      while ((match = textRegex.exec(xml)) !== null) {
-        if (match[1].trim()) {
-          textRuns.push(match[1].trim());
-        }
-      }
-
-      if (textRuns.length === 0) {
-        // Empty slide — still include it
-        slides.push({
-          type: "text",
-          content: { text: "" },
-          text: "",
-        });
-        continue;
-      }
-
-      // Heuristic: first text run is likely the title
-      const title = textRuns[0];
-      const body = textRuns.slice(1).join("\n");
-
-      // Decide block type based on content
-      if (textRuns.length === 1) {
-        slides.push({
-          type: "heading",
-          content: { title, subtitle: "" },
-          text: title,
-        });
-      } else if (textRuns.length <= 3) {
-        slides.push({
-          type: "heading",
-          content: { title, subtitle: textRuns.slice(1).join(" ") },
-          text: textRuns.join(" "),
-        });
-      } else {
-        // Multiple text runs → list or text block
-        const hasShortItems = textRuns.slice(1).every((t) => t.length < 100);
-        if (hasShortItems && textRuns.length > 3) {
-          slides.push({
-            type: "list",
-            content: {
-              heading: title,
-              items: textRuns.slice(1).map((t) => ({ text: t })),
-            },
-            text: textRuns.join(" "),
-          });
-        } else {
-          slides.push({
-            type: "text",
-            content: {
-              title,
-              text: body,
-            },
-            text: textRuns.join(" "),
-          });
-        }
-      }
-    }
-
-    // Try to get deck title from core.xml
-    let deckTitle =
-      fileName?.replace(/\.pptx?$/i, "").replace(/[-_]/g, " ") || "Imported Deck";
-    const coreFile = contents.file("docProps/core.xml");
-    if (coreFile) {
-      const coreXml = await coreFile.async("string");
-      const titleMatch = coreXml.match(
-        /<dc:title[^>]*>([^<]+)<\/dc:title>/
-      );
-      if (titleMatch?.[1]?.trim()) {
-        deckTitle = titleMatch[1].trim();
-      }
-    }
-
-    // Clean up the uploaded file
-    await supabase.storage.from("brand-logos").remove([storagePath]);
-
-    return new Response(
-      JSON.stringify({
-        title: deckTitle,
-        slides,
-        slideCount: slides.length,
-      }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
-  } catch (err: any) {
+  } catch (err) {
     console.error("parse-pptx error:", err);
-    return new Response(
-      JSON.stringify({ error: err.message || "Internal error" }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
+    return json({ error: "The PowerPoint file could not be read. Please try again." }, 500);
+  } finally {
+    const { error: removeErr } = await supabase.storage.from("deck-imports").remove([storagePath]);
+    if (removeErr) console.error("parse-pptx cleanup failed:", removeErr.message);
   }
 });

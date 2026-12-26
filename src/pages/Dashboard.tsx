@@ -238,10 +238,11 @@ const Dashboard = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async (options?: { silent?: boolean }) => {
     if (!user) return;
     
-    setLoading(true);
+    // A silent refresh keeps the page mounted (e.g. the import panel and its results).
+    if (options?.silent !== true) setLoading(true);
     try {
       const { data: profileData } = await supabase
         .from('profiles')
@@ -590,7 +591,7 @@ const Dashboard = () => {
                 <div className="flex-1">
                   <SlideLibrary />
                 </div>
-                <ImportDecks onImported={fetchData} />
+                <ImportDecks onImported={() => fetchData({ silent: true })} />
               </div>
 
               {/* Action bar */}
