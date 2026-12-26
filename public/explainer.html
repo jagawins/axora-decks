@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIVA — How It Works</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;--card:#14141f;--border:#1e1e30;
+    --fg:#f0f0f5;--muted:#6b6b8a;--accent:#3b82f6;
+    --green:#10b981;--purple:#7c3aed;--pink:#ec4899;
+    --cyan:#06b6d4;--orange:#f59e0b;--red:#ef4444;
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;overflow:hidden;height:100vh;width:100vw}
+
+  /* ── Scene container ── */
+  .stage{position:relative;width:100%;height:100vh;overflow:hidden}
+
+  /* ── Each scene ── */
+  .scene{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:2rem;
+    opacity:0;transform:translateY(30px);
+    transition:opacity .6s ease,transform .6s ease;
+    pointer-events:none;
+  }
+  .scene.active{opacity:1;transform:translateY(0);pointer-events:auto}
+  .scene.exit{opacity:0;transform:translateY(-30px)}
+
+  /* ── Typography ── */
+  .badge{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .8rem;border-radius:9999px;display:inline-block;margin-bottom:1.2rem}
+  h2{font-size:clamp(1.8rem,5vw,3.2rem);font-weight:700;line-height:1.1;text-align:center;max-width:700px}
+  .sub{font-size:clamp(.9rem,2vw,1.15rem);color:var(--muted);text-align:center;max-width:520px;margin-top:1rem;line-height:1.6}
+
+  /* ── Mock UI elements ── */
+  .mock-input{
+    margin-top:2rem;width:min(90%,500px);background:var(--card);
+    border:1px solid var(--border);border-radius:1rem;padding:1rem 1.2rem;
+    display:flex;align-items:center;gap:.8rem;
+  }
+  .mock-input .cursor{width:2px;height:1.2rem;background:var(--accent);animation:blink 1s step-end infinite}
+  .mock-input .typed{color:var(--muted);font-size:.9rem;overflow:hidden;white-space:nowrap;animation:typing 3s steps(44) 1s forwards}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes typing{from{width:0}to{width:100%}}
+
+  .mock-deck{
+    margin-top:2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:min(90%,480px);
+  }
+  .mock-slide{
+    aspect-ratio:16/10;border-radius:.6rem;position:relative;overflow:hidden;
+    animation:slideIn .5s ease backwards;
+  }
+  .mock-slide:nth-child(1){animation-delay:.5s}
+  .mock-slide:nth-child(2){animation-delay:.8s}
+  .mock-slide:nth-child(3){animation-delay:1.1s}
+  .mock-slide .line{height:4px;border-radius:2px;margin:6px 8px;opacity:.6}
+  .mock-slide .line.title{width:70%;height:6px;margin-top:12px;opacity:.9}
+  .mock-slide .line.short{width:50%}
+  @keyframes slideIn{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+  /* Poll mock */
+  .mock-poll{margin-top:2rem;width:min(90%,400px);space-y:8px}
+  .poll-bar{
+    background:var(--card);border:1px solid var(--border);border-radius:.8rem;
+    padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;
+    position:relative;overflow:hidden;margin-bottom:.5rem;
+  }
+  .poll-bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:.8rem;transition:width 1.5s ease}
+  .poll-bar span{position:relative;z-index:1;font-size:.85rem;font-weight:500}
+  .poll-bar .pct{font-weight:700;font-size:.85rem}
+
+  /* Word cloud mock */
+  .mock-cloud{
+    margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:6px 12px;
+    justify-content:center;max-width:420px;
+  }
+  .mock-cloud span{font-weight:700;color:var(--accent);animation:wordPop .4s ease backwards}
+  @keyframes wordPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+
+  /* Q&A mock */
+  .mock-qa{margin-top:1.5rem;width:min(90%,400px)}
+  .qa-item{
+    display:flex;gap:.8rem;align-items:flex-start;
+    background:var(--card);border:1px solid var(--border);
+    border-radius:.8rem;padding:.7rem .9rem;margin-bottom:.5rem;
+    animation:slideIn .4s ease backwards;
+  }
+  .qa-vote{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:var(--accent);font-size:.7rem;font-weight:700;min-width:28px;
+  }
+  .qa-vote svg{width:14px;height:14px}
+  .qa-text{font-size:.82rem;line-height:1.4}
+
+  /* Meeting notes mock */
+  .mock-meeting{
+    margin-top:1.5rem;width:min(90%,440px);
+    background:var(--card);border:1px solid var(--border);border-radius:1rem;
+    padding:1.2rem;
+  }
+  .meeting-wave{display:flex;gap:2px;align-items:end;height:28px;margin-bottom:.8rem}
+  .meeting-wave div{width:3px;border-radius:2px;background:var(--red);animation:wave 1.2s ease-in-out infinite}
+  @keyframes wave{0%,100%{height:4px}50%{height:100%}}
+
+  .summary-line{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;font-size:.8rem}
+  .summary-line .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .summary-line .label{color:var(--muted);font-size:.7rem;min-width:70px}
+
+  /* Brand kit mock */
+  .mock-brand{
+    margin-top:1.5rem;display:flex;gap:1rem;align-items:center;
+    background:var(--card);border:1px solid var(--border);border-radius:1rem;
+    padding:1.2rem 1.5rem;
+  }
+  .brand-logo{width:48px;height:48px;border-radius:.6rem;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+  .brand-colors{display:flex;gap:6px}
+  .brand-colors div{width:24px;height:24px;border-radius:50%}
+
+  /* Progress bar */
+  .progress{position:fixed;bottom:0;left:0;right:0;height:3px;background:var(--border);z-index:100}
+  .progress .bar{height:100%;background:var(--accent);transition:width .3s ease}
+
+  /* Controls */
+  .controls{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;gap:.5rem;z-index:100}
+  .controls button{
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+    background:var(--card);color:var(--fg);cursor:pointer;display:flex;
+    align-items:center;justify-content:center;font-size:.9rem;
+    transition:all .2s;
+  }
+  .controls button:hover{background:var(--accent);border-color:var(--accent)}
+
+  .scene-count{position:fixed;bottom:1.6rem;left:1.5rem;font-size:.75rem;color:var(--muted);z-index:100;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- Scene 1: Intro -->
+  <div class="scene active" data-scene="0">
+    <div class="badge" style="background:#3b82f620;color:var(--accent)">How AXIVA works</div>
+    <h2>One sentence.<br>Full deck.<br>Live audience.</h2>
+    <p class="sub">The AI presentation platform that creates, engages, and follows up — in one tool.</p>
+  </div>
+
+  <!-- Scene 2: Type your brief -->
+  <div class="scene" data-scene="1">
+    <div class="badge" style="background:#7c3aed20;color:var(--purple)">Step 1</div>
+    <h2>Describe what you need</h2>
+    <p class="sub">Type a sentence or speak it aloud. AI understands your intent.</p>
+    <div class="mock-input">
+      <div class="cursor"></div>
+      <div class="typed">Board update on Q4 results and next year plan</div>
+    </div>
+  </div>
+
+  <!-- Scene 3: AI builds the deck -->
+  <div class="scene" data-scene="2">
+    <div class="badge" style="background:#7c3aed20;color:var(--purple)">Step 2</div>
+    <h2>AI builds the deck</h2>
+    <p class="sub">Answer-first structure. Action titles. Evidence slides. Under 15 seconds.</p>
+    <div class="mock-deck">
+      <div class="mock-slide" style="background:linear-gradient(135deg,#1e1b4b,#312e81)">
+        <div class="line title" style="background:#818cf8"></div>
+        <div class="line" style="background:#818cf850;width:60%"></div>
+        <div class="line short" style="background:#818cf830"></div>
+      </div>
+      <div class="mock-slide" style="background:linear-gradient(135deg,#0f172a,#1e293b)">
+        <div class="line title" style="background:#38bdf8"></div>
+        <div class="line" style="background:#38bdf850;width:80%"></div>
+        <div class="line" style="background:#38bdf830;width:65%"></div>
+        <div class="line short" style="background:#38bdf820"></div>
+      </div>
+      <div class="mock-slide" style="background:linear-gradient(135deg,#064e3b,#065f46)">
+        <div class="line title" style="background:#34d399"></div>
+        <div class="line" style="background:#34d39950;width:70%"></div>
+        <div class="line short" style="background:#34d39930"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 4: Live polls -->
+  <div class="scene" data-scene="3">
+    <div class="badge" style="background:#3b82f620;color:var(--accent)">Engage</div>
+    <h2>Audience votes live</h2>
+    <p class="sub">QR code on screen. Phone to vote. No app needed. Results update in real time.</p>
+    <div class="mock-poll">
+      <div class="poll-bar"><div class="fill" style="width:68%;background:#3b82f620"></div><span>Approve EU expansion</span><span class="pct" style="color:var(--accent)">68%</span></div>
+      <div class="poll-bar"><div class="fill" style="width:22%;background:#3b82f610"></div><span>Delay to Q3</span><span class="pct" style="color:var(--accent)">22%</span></div>
+      <div class="poll-bar"><div class="fill" style="width:10%;background:#3b82f608"></div><span>Need more data</span><span class="pct" style="color:var(--accent)">10%</span></div>
+    </div>
+  </div>
+
+  <!-- Scene 5: Word Cloud -->
+  <div class="scene" data-scene="4">
+    <div class="badge" style="background:#8b5cf620;color:#8b5cf6">Engage</div>
+    <h2>Word clouds from the room</h2>
+    <p class="sub">Audience types a word. The cloud builds live. The biggest concern rises to the top.</p>
+    <div class="mock-cloud">
+      <span style="font-size:32px;animation-delay:.2s">growth</span>
+      <span style="font-size:26px;animation-delay:.4s;opacity:.8">market</span>
+      <span style="font-size:22px;animation-delay:.6s;opacity:.7">risk</span>
+      <span style="font-size:19px;animation-delay:.8s;opacity:.65">timing</span>
+      <span style="font-size:17px;animation-delay:1s;opacity:.6">budget</span>
+      <span style="font-size:16px;animation-delay:1.2s;opacity:.55">execution</span>
+      <span style="font-size:18px;animation-delay:1.4s;opacity:.6">talent</span>
+      <span style="font-size:14px;animation-delay:1.6s;opacity:.5">regulatory</span>
+      <span style="font-size:15px;animation-delay:1.8s;opacity:.5">competition</span>
+      <span style="font-size:13px;animation-delay:2s;opacity:.45">hiring</span>
+    </div>
+  </div>
+
+  <!-- Scene 6: Q&A -->
+  <div class="scene" data-scene="5">
+    <div class="badge" style="background:#ec489920;color:var(--pink)">Engage</div>
+    <h2>Q&A with upvotes</h2>
+    <p class="sub">Audience submits questions. Top-voted rise. No more awkward silence.</p>
+    <div class="mock-qa">
+      <div class="qa-item" style="animation-delay:.3s">
+        <div class="qa-vote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>7</div>
+        <div class="qa-text">What is the timeline for Phase 2?</div>
+      </div>
+      <div class="qa-item" style="animation-delay:.6s">
+        <div class="qa-vote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>5</div>
+        <div class="qa-text">How does this compare to last quarter?</div>
+      </div>
+      <div class="qa-item" style="animation-delay:.9s">
+        <div class="qa-vote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>3</div>
+        <div class="qa-text">Will the team expand for this?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 7: Meeting Notes -->
+  <div class="scene" data-scene="6">
+    <div class="badge" style="background:#06b6d420;color:var(--cyan)">Capture</div>
+    <h2>Meeting notes to deck</h2>
+    <p class="sub">Record any meeting. AI transcribes and summarizes. Create a deck in one click.</p>
+    <div class="mock-meeting">
+      <div class="meeting-wave">
+        <div style="animation-delay:0s"></div><div style="animation-delay:.1s"></div>
+        <div style="animation-delay:.2s"></div><div style="animation-delay:.3s"></div>
+        <div style="animation-delay:.4s"></div><div style="animation-delay:.5s"></div>
+        <div style="animation-delay:.6s"></div><div style="animation-delay:.7s"></div>
+        <div style="animation-delay:.8s"></div><div style="animation-delay:.9s"></div>
+        <div style="animation-delay:1s"></div><div style="animation-delay:1.1s"></div>
+        <div style="animation-delay:1.2s"></div><div style="animation-delay:1.3s"></div>
+        <div style="animation-delay:1.4s"></div>
+      </div>
+      <div class="summary-line"><div class="dot" style="background:var(--green)"></div><span class="label">Decision</span><span>Approve Q1 budget increase</span></div>
+      <div class="summary-line"><div class="dot" style="background:var(--orange)"></div><span class="label">Action</span><span>Sarah to draft revised timeline by Friday</span></div>
+      <div class="summary-line"><div class="dot" style="background:var(--cyan)"></div><span class="label">Follow-up</span><span>Reconvene in 2 weeks with updated numbers</span></div>
+    </div>
+  </div>
+
+  <!-- Scene 8: Brand Kit -->
+  <div class="scene" data-scene="7">
+    <div class="badge" style="background:#f43f5e20;color:#f43f5e">Customize</div>
+    <h2>Your brand, every deck</h2>
+    <p class="sub">Upload your logo. Set your colors and fonts. AI applies them automatically.</p>
+    <div class="mock-brand">
+      <div class="brand-logo">🏢</div>
+      <div>
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:.4rem">Acme Corp</div>
+        <div class="brand-colors">
+          <div style="background:#3b82f6"></div>
+          <div style="background:#1e293b"></div>
+          <div style="background:#f59e0b"></div>
+          <div style="background:#f0f0f5"></div>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:1.5rem;font-size:.8rem">Logo placement · Custom fonts · Applied to every AI-generated slide</p>
+  </div>
+
+  <!-- Scene 9: CTA -->
+  <div class="scene" data-scene="8">
+    <div class="badge" style="background:#10b98120;color:var(--green)">Get started</div>
+    <h2>Your next presentation<br>starts here</h2>
+    <p class="sub">Free forever for 3 decks. No credit card.</p>
+    <a href="https://axiva.ai/auth?mode=signup&next=%2Fcreate" style="
+      display:inline-flex;align-items:center;gap:.5rem;
+      margin-top:2rem;padding:.9rem 2rem;border-radius:.8rem;
+      background:var(--accent);color:white;font-weight:600;font-size:1rem;
+      text-decoration:none;transition:all .2s;
+    ">Start free →</a>
+  </div>
+
+</div>
+
+<!-- Progress -->
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+
+<!-- Controls -->
+<div class="controls">
+  <button onclick="prev()" aria-label="Previous">‹</button>
+  <button onclick="togglePause()" id="pauseBtn" aria-label="Pause">⏸</button>
+  <button onclick="next()" aria-label="Next">›</button>
+</div>
+<div class="scene-count" id="counter">1 / 9</div>
+
+<script>
+const scenes = document.querySelectorAll('.scene');
+const total = scenes.length;
+let current = 0;
+let paused = false;
+let timer;
+const DURATION = 5000;
+
+function show(index) {
+  scenes.forEach((s, i) => {
+    s.classList.remove('active', 'exit');
+    if (i === index) s.classList.add('active');
+    else if (i < index) s.classList.add('exit');
+  });
+  current = index;
+  document.getElementById('progressBar').style.width = ((index + 1) / total * 100) + '%';
+  document.getElementById('counter').textContent = (index + 1) + ' / ' + total;
+}
+
+function next() {
+  if (current < total - 1) show(current + 1);
+  else show(0);
+  resetTimer();
+}
+
+function prev() {
+  if (current > 0) show(current - 1);
+  resetTimer();
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? '▶' : '⏸';
+  if (!paused) resetTimer();
+  else clearInterval(timer);
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  if (!paused) timer = setInterval(next, DURATION);
+}
+
+// Auto-advance
+timer = setInterval(next, DURATION);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === 'p') togglePause();
+});
+
+// Touch swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(diff) > 50) { diff < 0 ? next() : prev(); }
+});
+</script>
+</body>
+</html>
