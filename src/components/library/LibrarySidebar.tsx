@@ -1,4 +1,5 @@
-import { Home, Library, LayoutTemplate, Settings, Crown, CreditCard, ChevronDown, Palette, Paintbrush, SwatchBook, BarChart3, CalendarDays, GalleryHorizontalEnd, Target, Zap, Share2, Mic, FileText } from "lucide-react";
+import { useState } from "react";
+import { Home, Library, LayoutTemplate, Settings, CreditCard, ChevronDown, ChevronRight, Paintbrush, BarChart3, Target, Mic, FileText, SwatchBook, CalendarDays, Zap, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import axivaWordmark from "@/assets/axiva-wordmark-dark.svg";
@@ -45,22 +46,62 @@ interface LibrarySidebarProps {
   onManageSubscription: () => void;
 }
 
-const navItems = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "library", label: "Library", icon: Library },
-  { id: "templates", label: "Templates", icon: LayoutTemplate },
-  { id: "executive", label: "Executive Hub", icon: Target, href: "/executive" },
-  { id: "live-polls", label: "Live Polls", icon: BarChart3 },
-  { id: "smart-slides", label: "Smart Slides", icon: Zap, href: "/create?prompt=Create+a+Smart+Slides+deck+with+live_input+blocks+for+capturing+audience+requirements+and+adaptive_blocks+that+regenerate+based+on+those+inputs.+Include+a+voice_input+block." },
-  { id: "voice-slides", label: "Voice Slides", icon: Mic, href: "/create?prompt=Create+a+Voice+Slide+presentation+with+voice_input+blocks+that+use+OpenAI+transcription+to+capture+audience+speech.+Include+adaptive_blocks+that+regenerate+based+on+voice+input.+The+deck+should+listen+and+adapt+automatically." },
-  { id: "meeting-notes", label: "Meeting Notes", icon: FileText },
-  { id: "social", label: "Social Posts", icon: Share2 },
-  { id: "slides", label: "Slide Library", icon: GalleryHorizontalEnd },
-  { id: "data-visuals", label: "Data & Visuals", icon: BarChart3 },
-  { id: "timelines", label: "Timelines", icon: CalendarDays, pro: true },
-  { id: "themes", label: "Themes", icon: SwatchBook },
-  { id: "brand-kit", label: "Brand Kit", icon: Paintbrush, href: "/brand-kit" },
-  { id: "settings", label: "Settings", icon: Settings },
+interface NavItem {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  href?: string;
+  pro?: boolean;
+}
+
+interface NavGroup {
+  label?: string;
+  items: NavItem[];
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    // Primary — always visible, no group label
+    items: [
+      { id: "home", label: "Home", icon: Home },
+      { id: "library", label: "Library", icon: Library },
+      { id: "templates", label: "Templates", icon: LayoutTemplate },
+    ],
+  },
+  {
+    label: "Tools",
+    collapsible: true,
+    defaultOpen: true,
+    items: [
+      { id: "meeting-notes", label: "Meeting Notes", icon: FileText },
+      { id: "live-polls", label: "Live Polls", icon: BarChart3 },
+      { id: "executive", label: "Executive Hub", icon: Target, href: "/executive" },
+    ],
+  },
+  {
+    label: "Create",
+    collapsible: true,
+    defaultOpen: false,
+    items: [
+      { id: "voice-slides", label: "Voice Slides", icon: Mic, href: "/create?prompt=Create+a+Voice+Slide+presentation+with+voice_input+blocks+that+use+OpenAI+transcription+to+capture+audience+speech.+Include+adaptive_blocks+that+regenerate+based+on+voice+input.+The+deck+should+listen+and+adapt+automatically." },
+      { id: "smart-slides", label: "Smart Slides", icon: Zap, href: "/create?prompt=Create+a+Smart+Slides+deck+with+live_input+blocks+for+capturing+audience+requirements+and+adaptive_blocks+that+regenerate+based+on+those+inputs.+Include+a+voice_input+block." },
+      { id: "social", label: "Social Posts", icon: Share2 },
+      { id: "data-visuals", label: "Data & Visuals", icon: BarChart3 },
+      { id: "timelines", label: "Timelines", icon: CalendarDays, pro: true },
+    ],
+  },
+  {
+    label: "Customize",
+    collapsible: true,
+    defaultOpen: false,
+    items: [
+      { id: "themes", label: "Themes", icon: SwatchBook },
+      { id: "brand-kit", label: "Brand Kit", icon: Paintbrush, href: "/settings?tab=brand" },
+      { id: "settings", label: "Settings", icon: Settings },
+    ],
+  },
 ];
 
 const socialLinks = [
@@ -72,9 +113,45 @@ const socialLinks = [
 
 export const LibrarySidebar = ({ activeTab, onTabChange, onManageSubscription }: LibrarySidebarProps) => {
   const { subscription } = useSubscription();
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    NAV_GROUPS.forEach((g) => {
+      if (g.label) init[g.label] = g.defaultOpen ?? false;
+    });
+    return init;
+  });
+
+  const toggleGroup = (label: string) => {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  const renderItem = (item: NavItem) => (
+    <button
+      key={item.id}
+      onClick={() => {
+        if (item.href) {
+          window.location.href = item.href;
+        } else {
+          onTabChange(item.id);
+        }
+      }}
+      className={cn(
+        "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+        activeTab === item.id
+          ? "bg-accent/10 text-accent"
+          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+      )}
+    >
+      <item.icon className="h-4 w-4 shrink-0" />
+      {item.label}
+      {item.pro && (
+        <span className="ml-auto text-[10px] font-semibold bg-accent/10 text-accent px-1.5 py-0.5 rounded">PRO</span>
+      )}
+    </button>
+  );
 
   return (
-    <aside className="w-64 border-r border-border bg-card/30 flex flex-col h-screen overflow-y-auto">
+    <aside className="w-60 border-r border-border bg-card/30 flex flex-col h-screen overflow-y-auto">
       {/* Workspace Dropdown */}
       <div className="p-4 border-b border-border">
         <DropdownMenu>
@@ -106,32 +183,37 @@ export const LibrarySidebar = ({ activeTab, onTabChange, onManageSubscription }:
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-1">
-        {navItems.map((item) => {
-          const navItem = item as typeof item & { href?: string; pro?: boolean };
+      <nav className="flex-1 px-3 py-3 space-y-4 overflow-y-auto">
+        {NAV_GROUPS.map((group, gi) => {
+          const isOpen = group.label ? openGroups[group.label] : true;
+          // Auto-open group if active tab is inside it
+          const hasActiveItem = group.items.some((i) => i.id === activeTab);
+
           return (
-            <button
-              key={item.id}
-              onClick={() => {
-                if (navItem.href) {
-                  window.location.href = navItem.href;
-                } else {
-                  onTabChange(item.id);
-                }
-              }}
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                activeTab === item.id
-                  ? "bg-accent/10 text-accent"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+            <div key={gi}>
+              {/* Group header */}
+              {group.label && (
+                <button
+                  onClick={() => toggleGroup(group.label!)}
+                  className="w-full flex items-center gap-1.5 px-3 py-1 mb-0.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                >
+                  <ChevronRight
+                    className={cn(
+                      "h-3 w-3 transition-transform",
+                      (isOpen || hasActiveItem) && "rotate-90"
+                    )}
+                  />
+                  {group.label}
+                </button>
               )}
-            >
-              <item.icon className="h-4 w-4" />
-              {item.label}
-              {navItem.pro && (
-                <span className="ml-auto text-[10px] font-semibold bg-accent/10 text-accent px-1.5 py-0.5 rounded">PRO</span>
+
+              {/* Group items */}
+              {(isOpen || hasActiveItem || !group.collapsible) && (
+                <div className="space-y-0.5">
+                  {group.items.map(renderItem)}
+                </div>
               )}
-            </button>
+            </div>
           );
         })}
       </nav>
