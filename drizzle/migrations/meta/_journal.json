@@ -43,6 +43,13 @@
       "when": 1798066523792,
       "tag": "0005_template_themes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798297022592,
+      "tag": "0006_poll_quiz_type",
+      "breakpoints": true
     }
   ]
 }
