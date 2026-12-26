@@ -8,7 +8,7 @@ export default function StatsBar() {
     { value: "< 15s", label: "Deck generation" },
     { value: "96%", label: "Voice accuracy" },
     { value: "98", label: "Templates" },
-    { value: "20", label: "Themes" },
+    { value: "7", label: "Interactive types" },
     { value: "1-click", label: "Meeting to deck" },
   ];
 

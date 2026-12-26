@@ -17,13 +17,13 @@ const Index = () => {
         <title>AXIVA</title>
         <meta
           name="description"
-          content="Speak your brief, record your meetings, build your deck. AXIVA turns one sentence into consulting-grade slides with voice input, live polls, and delivery coaching."
+          content="Speak your brief, build your deck, engage your audience. AXIVA turns one sentence into consulting-grade slides with live polls, word clouds, Q&A, meeting notes, and delivery coaching."
         />
         <link rel="canonical" href="https://axiva.ai/" />
         <meta property="og:title" content="AXIVA" />
         <meta
           property="og:description"
-          content="Describe your deck in one sentence. AI builds consulting-grade slides with voice input, live polls, meeting notes, and delivery coaching. Under 15 seconds."
+          content="AI builds the deck. Audience votes via QR — polls, word clouds, Q&A. Record meetings, turn them into slides. Brand kit auto-applied. 98 templates. Under 15 seconds."
         />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
