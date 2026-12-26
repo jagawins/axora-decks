@@ -209,9 +209,8 @@ const Dashboard = () => {
     const tabParam = searchParams.get('tab');
     if (tabParam) {
       setSidebarTab(tabParam);
-      navigate('/dashboard', { replace: true });
     }
-  }, [searchParams, navigate]);
+  }, [searchParams]);
 
   // Redirect if not logged in
   useEffect(() => {

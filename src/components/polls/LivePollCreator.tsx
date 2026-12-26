@@ -52,10 +52,11 @@ export const POLL_TYPES: { id: PollType; label: string; icon: React.FC<any>; des
 export default function LivePollCreator() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selectedType, setSelectedType] = useState<PollType>("multiple-choice");
@@ -73,13 +74,20 @@ export default function LivePollCreator() {
       if (t === "quiz" || t === "multiple-choice" || t === "yes-no" || t === "rating" || t === "qa" || t === "wordcloud" || t === "survey") {
         setSelectedType(t as PollType);
       }
+      setSearchParams(prev => {
+        const next = new URLSearchParams(prev);
+        next.delete("create");
+        next.delete("type");
+        return next;
+      }, { replace: true });
     }
-  }, [searchParams]);
+  }, [searchParams, setSearchParams]);
 
   // Load polls from Supabase
   const loadPolls = useCallback(async () => {
     if (!user) return;
     setLoading(true);
+    setLoadError(false);
     try {
       const { data, error } = await supabase
         .from("live_polls")
@@ -90,8 +98,7 @@ export default function LivePollCreator() {
       setPolls((data || []) as unknown as Poll[]);
     } catch (err: any) {
       console.error("Failed to load polls:", err);
-      // Fallback: if table doesn't exist yet, show empty state
-      setPolls([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -101,7 +108,11 @@ export default function LivePollCreator() {
 
   // Create poll in Supabase
   const createPoll = async () => {
-    if (!question.trim() || !user) return;
+    if (!question.trim() || !user || saving) return;
+    if (selectedType === "quiz" && (options.filter(o => o.trim()).length < 2 || !options[correctIndex]?.trim())) {
+      toast({ title: "Check your quiz answers", description: "Add at least two answers and mark a nonempty answer as correct.", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const code = generateCode();
     const cleanedOpts = options.map(o => o.trim()).filter(Boolean);
@@ -110,7 +121,7 @@ export default function LivePollCreator() {
       selectedType === "rating" ? ["1", "2", "3", "4", "5"] : [];
 
     const correctAnswer = selectedType === "quiz"
-      ? (cleanedOpts[correctIndex] ?? cleanedOpts[0] ?? null)
+      ? options[correctIndex].trim()
       : null;
 
     try {
@@ -139,25 +150,7 @@ export default function LivePollCreator() {
       toast({ title: selectedType === "quiz" ? "Quiz created!" : "Poll created!", description: `Code: ${code}` });
     } catch (err: any) {
       console.error("Failed to create poll:", err);
-      // Fallback: save locally if DB fails
-      const localPoll: Poll = {
-        id: Date.now().toString(),
-        code,
-        poll_type: selectedType,
-        question: question.trim(),
-        options: pollOptions,
-        results: {},
-        participant_count: 0,
-        is_active: true,
-        created_at: new Date().toISOString(),
-        correct_answer: correctAnswer,
-      };
-      setPolls(prev => [localPoll, ...prev]);
-      setQuestion("");
-      setOptions(["", "", ""]);
-      setCorrectIndex(0);
-      setCreating(false);
-      toast({ title: "Created (local)", description: `Code: ${code}. Will sync when database is ready.` });
+      toast({ title: "Quiz or poll was not saved", description: "Your question and answers are still here. Please try again.", variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -166,10 +159,13 @@ export default function LivePollCreator() {
   // Delete poll
   const deletePoll = async (pollId: string) => {
     try {
-      await supabase.from("live_polls").delete().eq("id", pollId);
-    } catch {}
-    setPolls(prev => prev.filter(p => p.id !== pollId));
-    toast({ title: "Poll deleted" });
+      const { error } = await supabase.from("live_polls").delete().eq("id", pollId);
+      if (error) throw error;
+      setPolls(prev => prev.filter(p => p.id !== pollId));
+      toast({ title: "Poll deleted" });
+    } catch {
+      toast({ title: "Poll was not deleted", description: "Please try again.", variant: "destructive" });
+    }
   };
 
   // Refresh results for a specific poll
@@ -242,8 +238,8 @@ export default function LivePollCreator() {
             ))}
           </div>
           <div>
-            <label className="text-sm font-semibold mb-1.5 block">Your question</label>
-            <Textarea placeholder={
+            <label htmlFor="poll-question" className="text-sm font-semibold mb-1.5 block">Your question</label>
+            <Textarea id="poll-question" placeholder={
               selectedType === "wordcloud" ? "e.g., In one word, what is your biggest concern?" :
               selectedType === "qa" ? "e.g., What questions do you have for leadership?" :
               selectedType === "rating" ? "e.g., How confident are you in this plan?" :
@@ -287,11 +283,13 @@ export default function LivePollCreator() {
               {options.map((opt, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center text-accent text-xs font-bold shrink-0">{String.fromCharCode(65 + i)}</div>
-                  <Textarea placeholder={`Option ${i + 1}`} value={opt} onChange={e => { const n = [...options]; n[i] = e.target.value; setOptions(n); }} className="min-h-[36px] flex-1 text-sm" />
+                  <Textarea aria-label={`Option ${i + 1}`} placeholder={`Option ${i + 1}`} value={opt} onChange={e => { const n = [...options]; n[i] = e.target.value; setOptions(n); }} className="min-h-[36px] flex-1 text-sm" />
                   {selectedType === "quiz" && (
                     <button
                       type="button"
                       onClick={() => setCorrectIndex(i)}
+                      aria-label={`Mark option ${i + 1} as correct`}
+                      aria-pressed={correctIndex === i}
                       title={correctIndex === i ? "Correct answer" : "Mark as correct"}
                       className={cn(
                         "shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all",
@@ -302,7 +300,7 @@ export default function LivePollCreator() {
                     </button>
                   )}
                   {options.length > 2 && (
-                    <button onClick={() => { setOptions(options.filter((_, j) => j !== i)); if (correctIndex === i) setCorrectIndex(0); }} className="text-muted-foreground hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+                    <button aria-label={`Remove option ${i + 1}`} onClick={() => { setOptions(options.filter((_, j) => j !== i)); setCorrectIndex(current => current === i ? 0 : current > i ? current - 1 : current); }} className="text-muted-foreground hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
                   )}
                 </div>
               ))}
@@ -314,7 +312,7 @@ export default function LivePollCreator() {
             </div>
           )}
           <div className="flex gap-2">
-            <Button onClick={createPoll} className="gap-2 flex-1" disabled={!question.trim() || saving || (selectedType === "quiz" && options.filter(o => o.trim()).length < 2)}>
+            <Button onClick={createPoll} className="gap-2 flex-1" disabled={!question.trim() || saving || (selectedType === "quiz" && (options.filter(o => o.trim()).length < 2 || !options[correctIndex]?.trim()))}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {selectedType === "quiz" ? "Create Quiz" : "Create Poll"}
             </Button>
             <Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button>
@@ -330,8 +328,15 @@ export default function LivePollCreator() {
         </div>
       )}
 
+      {loadError && !loading && (
+        <div role="alert" className="space-y-2">
+          <p>Your saved polls could not be loaded.</p>
+          <Button variant="outline" onClick={loadPolls}>Retry loading polls</Button>
+        </div>
+      )}
+
       {/* Empty state */}
-      {!loading && polls.length === 0 && !creating && (
+      {!loading && !loadError && polls.length === 0 && !creating && (
         <div className="text-center py-16 space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto">
             <BarChart3 className="h-8 w-8 text-accent" />
@@ -443,7 +448,7 @@ export default function LivePollCreator() {
                   <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => navigate(`/polls/${poll.id}/report`)}>
                     <BarChart3 className="h-3.5 w-3.5" /> Report
                   </Button>
-                  <Button variant="ghost" size="sm" className="text-xs gap-1.5 ml-auto text-red-500 hover:text-red-600" onClick={() => deletePoll(poll.id)}>
+                  <Button variant="ghost" size="sm" className="text-xs gap-1.5 ml-auto text-red-500 hover:text-red-600" aria-label={`Delete poll: ${poll.question}`} onClick={() => deletePoll(poll.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
