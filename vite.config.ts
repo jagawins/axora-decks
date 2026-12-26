@@ -35,7 +35,18 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/~oauth/, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/favicon/, /\.xml$/, /\.txt$/],
+        navigateFallbackDenylist: [
+          /^\/~oauth/,
+          /^\/\.well-known\//,
+          /^\/sitemap\.xml$/,
+          /^\/robots\.txt$/,
+          /^\/favicon/,
+          /\.xml$/,
+          /\.txt$/,
+          /\.html$/,
+          /\.zip$/,
+          /\.webmanifest$/,
+        ],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
