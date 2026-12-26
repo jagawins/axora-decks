@@ -440,6 +440,9 @@ export default function LivePollCreator() {
                   <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => navigate(`/live/${poll.code}`)}>
                     <Play className="h-3.5 w-3.5" /> Present
                   </Button>
+                  <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => navigate(`/polls/${poll.id}/report`)}>
+                    <BarChart3 className="h-3.5 w-3.5" /> Report
+                  </Button>
                   <Button variant="ghost" size="sm" className="text-xs gap-1.5 ml-auto text-red-500 hover:text-red-600" onClick={() => deletePoll(poll.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>

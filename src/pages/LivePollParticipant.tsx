@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { cn } from "@/lib/utils";
-import { BarChart3, Check, Loader2, Trophy, X } from "lucide-react";
+import { BarChart3, Check, Loader2, Trophy, X, Send, Cloud, MessageSquare, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface PollData {
@@ -20,6 +20,13 @@ interface PollData {
   correct_answer?: string | null;
 }
 
+interface QAEntry {
+  id: string;
+  text: string;
+  upvotes: number;
+  myVote: boolean;
+}
+
 export default function LivePollParticipant() {
   const { code } = useParams<{ code: string }>();
   const [poll, setPoll] = useState<PollData | null>(null);
@@ -27,6 +34,16 @@ export default function LivePollParticipant() {
   const [error, setError] = useState<string | null>(null);
   const [voted, setVoted] = useState<string | null>(null);
   const [voting, setVoting] = useState(false);
+
+  // Word Cloud state
+  const [wordInput, setWordInput] = useState("");
+  const [wordSubmitted, setWordSubmitted] = useState(false);
+  const [allWords, setAllWords] = useState<Record<string, number>>({});
+
+  // Q&A state
+  const [qaInput, setQaInput] = useState("");
+  const [qaSubmitted, setQaSubmitted] = useState(false);
+  const [qaEntries, setQaEntries] = useState<QAEntry[]>([]);
 
   useEffect(() => {
     if (!code) return;
@@ -91,6 +108,80 @@ export default function LivePollParticipant() {
     setVoting(false);
   };
 
+  // Word Cloud submission
+  const submitWord = async () => {
+    if (!wordInput.trim() || wordSubmitted || !code) return;
+    setVoting(true);
+    const word = wordInput.trim().toLowerCase().slice(0, 40);
+    const voterId = `anon-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      await supabase.from("live_poll_votes" as any).insert({
+        poll_id: poll ? undefined : undefined, // Will use RPC
+        voter_id: voterId,
+        choice: word,
+      });
+    } catch {}
+    // Use RPC to increment
+    await supabase.rpc("increment_poll_vote" as any, {
+      poll_code: code,
+      choice: word,
+    });
+    setAllWords((prev) => ({ ...prev, [word]: (prev[word] || 0) + 1 }));
+    setWordSubmitted(true);
+    setWordInput("");
+    setVoting(false);
+  };
+
+  // Q&A submission
+  const submitQuestion = async () => {
+    if (!qaInput.trim() || !code) return;
+    setVoting(true);
+    const question = qaInput.trim().slice(0, 300);
+    const voterId = `anon-${Math.random().toString(36).slice(2, 10)}`;
+    await supabase.rpc("increment_poll_vote" as any, {
+      poll_code: code,
+      choice: question,
+    });
+    setQaEntries((prev) => [
+      { id: Date.now().toString(), text: question, upvotes: 0, myVote: false },
+      ...prev,
+    ]);
+    setQaSubmitted(true);
+    setQaInput("");
+    setVoting(false);
+  };
+
+  // Load existing word cloud / Q&A results
+  useEffect(() => {
+    if (!poll || !code) return;
+    if (poll.type === "wordcloud" || poll.type === "qa") {
+      setAllWords(poll.results || {});
+      if (poll.type === "qa") {
+        const entries = Object.entries(poll.results || {}).map(([text, count]) => ({
+          id: text,
+          text,
+          upvotes: count,
+          myVote: false,
+        }));
+        entries.sort((a, b) => b.upvotes - a.upvotes);
+        setQaEntries(entries);
+      }
+    }
+  }, [poll, code]);
+
+  const upvoteQuestion = async (entry: QAEntry) => {
+    if (entry.myVote || !code) return;
+    await supabase.rpc("increment_poll_vote" as any, {
+      poll_code: code,
+      choice: entry.text,
+    });
+    setQaEntries((prev) =>
+      prev.map((e) =>
+        e.id === entry.id ? { ...e, upvotes: e.upvotes + 1, myVote: true } : e
+      )
+    );
+  };
+
   const voteOptions = getVoteOptions();
   const totalVotes = poll ? Object.values(poll.results).reduce((a, b) => a + b, 0) : 0;
 
@@ -114,9 +205,11 @@ export default function LivePollParticipant() {
 
   const pollTitle = poll?.question || "Live Poll";
   const pollDesc = poll?.type === "multiple-choice" && poll?.options
-    ? `Vote now: ${poll.options.slice(0, 3).join(" · ")}` 
+    ? `Vote now: ${poll.options.slice(0, 3).join(" · ")}`
     : poll?.type === "yes-no" ? "Vote: Yes, No, or Need more info"
     : poll?.type === "rating" ? "Rate from 1 to 5 stars"
+    : poll?.type === "wordcloud" ? "Submit your word — results appear live"
+    : poll?.type === "qa" ? "Ask a question — upvote the ones you care about"
     : "Vote now on AXIVA Live";
 
   return (
@@ -153,13 +246,147 @@ export default function LivePollParticipant() {
       <main className="flex-1 max-w-lg mx-auto w-full px-4 py-6 space-y-6">
         <div>
           <p className="text-[10px] font-bold text-accent uppercase tracking-wider mb-2">
-            {poll.type === "quiz" ? "Live Quiz" : "Live Poll"}
+            {poll.type === "quiz" ? "Live Quiz" : poll.type === "wordcloud" ? "Word Cloud" : poll.type === "qa" ? "Q&A" : "Live Poll"}
           </p>
           <h1 className="text-xl sm:text-2xl font-bold">{poll.question}</h1>
         </div>
 
-        {/* Voting options */}
-        {!voted ? (
+        {/* Word Cloud input */}
+        {poll.type === "wordcloud" && (
+          <div className="space-y-4">
+            {!wordSubmitted ? (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">Type a word or short phrase:</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={wordInput}
+                    onChange={(e) => setWordInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && submitWord()}
+                    placeholder="e.g. growth, innovation..."
+                    maxLength={40}
+                    className="flex-1 rounded-2xl border-2 border-border/50 bg-background px-4 py-3 text-base focus:border-accent/50 focus:outline-none"
+                    disabled={voting}
+                  />
+                  <button
+                    onClick={submitWord}
+                    disabled={!wordInput.trim() || voting}
+                    className="rounded-2xl bg-accent px-5 py-3 text-accent-foreground font-semibold disabled:opacity-50 active:scale-95 transition-transform"
+                  >
+                    <Send className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-green-500/10 border border-green-500/30">
+                <Check className="h-4 w-4 text-green-500" />
+                <span className="text-sm text-green-600 font-semibold">Response submitted!</span>
+              </div>
+            )}
+            {/* Live word cloud display */}
+            {Object.keys(allWords).length > 0 && (
+              <div className="rounded-2xl border border-border/30 bg-card/50 p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Cloud className="h-4 w-4 text-accent" />
+                  <span className="text-xs font-bold text-accent uppercase tracking-wider">Live Word Cloud</span>
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5 justify-center py-2">
+                  {Object.entries(allWords)
+                    .sort(([, a], [, b]) => b - a)
+                    .slice(0, 30)
+                    .map(([word, count]) => {
+                      const maxCount = Math.max(...Object.values(allWords));
+                      const size = 14 + (count / maxCount) * 22;
+                      const opacity = 0.4 + (count / maxCount) * 0.6;
+                      return (
+                        <span
+                          key={word}
+                          className="text-accent font-bold transition-all"
+                          style={{ fontSize: `${size}px`, opacity }}
+                        >
+                          {word}
+                        </span>
+                      );
+                    })}
+                </div>
+                <p className="text-[10px] text-muted-foreground text-center mt-2">
+                  {Object.values(allWords).reduce((a, b) => a + b, 0)} responses
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Q&A input */}
+        {poll.type === "qa" && (
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Ask a question or share your thought:</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={qaInput}
+                  onChange={(e) => setQaInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && submitQuestion()}
+                  placeholder="Type your question..."
+                  maxLength={300}
+                  className="flex-1 rounded-2xl border-2 border-border/50 bg-background px-4 py-3 text-base focus:border-accent/50 focus:outline-none"
+                  disabled={voting}
+                />
+                <button
+                  onClick={submitQuestion}
+                  disabled={!qaInput.trim() || voting}
+                  className="rounded-2xl bg-accent px-5 py-3 text-accent-foreground font-semibold disabled:opacity-50 active:scale-95 transition-transform"
+                >
+                  <Send className="h-5 w-5" />
+                </button>
+              </div>
+              {qaSubmitted && (
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-green-500/10">
+                  <Check className="h-3.5 w-3.5 text-green-500" />
+                  <span className="text-xs text-green-600 font-medium">Question submitted! You can ask more.</span>
+                </div>
+              )}
+            </div>
+            {/* Questions list with upvote */}
+            {qaEntries.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 text-accent" />
+                  <span className="text-xs font-bold text-accent uppercase tracking-wider">
+                    {qaEntries.length} Questions
+                  </span>
+                </div>
+                {qaEntries
+                  .sort((a, b) => b.upvotes - a.upvotes)
+                  .map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-start gap-3 rounded-xl border border-border/30 bg-card/50 p-3"
+                    >
+                      <button
+                        onClick={() => upvoteQuestion(entry)}
+                        disabled={entry.myVote}
+                        className={cn(
+                          "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 transition-colors",
+                          entry.myVote
+                            ? "bg-accent/10 text-accent"
+                            : "hover:bg-muted text-muted-foreground"
+                        )}
+                      >
+                        <ChevronUp className="h-4 w-4" />
+                        <span className="text-xs font-bold">{entry.upvotes}</span>
+                      </button>
+                      <p className="text-sm pt-1 flex-1">{entry.text}</p>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Voting options (for poll/quiz/rating/yes-no types) */}
+        {poll.type !== "wordcloud" && poll.type !== "qa" && !voted ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               {poll.type === "quiz" ? "Tap your answer:" : "Tap to vote:"}
@@ -171,7 +398,7 @@ export default function LivePollParticipant() {
               </button>
             ))}
           </div>
-        ) : (
+        ) : poll.type !== "wordcloud" && poll.type !== "qa" ? (
           <div className="space-y-3">
             {poll.type === "quiz" && poll.correct_answer ? (
               voted === poll.correct_answer ? (
@@ -220,7 +447,7 @@ export default function LivePollParticipant() {
               {totalVotes} {poll.type === "quiz" ? "answers" : "votes"} · Results update live
             </p>
           </div>
-        )}
+        ) : null}
       </main>
 
       {/* Footer */}

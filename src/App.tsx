@@ -33,6 +33,7 @@ const ExecutiveHub = lazy(() => import("./pages/ExecutiveHub"));
 const LivePolls = lazy(() => import("./pages/LivePolls"));
 const LiveQuiz = lazy(() => import("./pages/LiveQuiz"));
 const LivePollParticipant = lazy(() => import("./pages/LivePollParticipant"));
+const PollReport = lazy(() => import("./pages/PollReport"));
 const Webinars = lazy(() => import("./pages/Webinars"));
 const AllHands = lazy(() => import("./pages/AllHands"));
 const ForConsultants = lazy(() => import("./pages/ForConsultants"));
@@ -98,6 +99,7 @@ const App = () => (
                 <Route path="/live-polls" element={<LivePolls />} />
                 <Route path="/live-quiz" element={<LiveQuiz />} />
                 <Route path="/live/:code" element={<LivePollParticipant />} />
+                <Route path="/polls/:id/report" element={<PollReport />} />
                 <Route path="/webinars" element={<Webinars />} />
                 <Route path="/all-hands" element={<AllHands />} />
                 <Route path="/for/consultants" element={<ForConsultants />} />
