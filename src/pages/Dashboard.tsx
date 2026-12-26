@@ -35,6 +35,8 @@ import SocialContentGenerator from '@/components/social/SocialContentGenerator';
 import MeetingNotes from '@/components/meetings/MeetingNotes';
 import WhatsNew from '@/components/WhatsNew';
 import UseAxivaAnywhere from '@/components/UseAxivaAnywhere';
+import SlideLibrary from '@/components/dashboard/SlideLibrary';
+import ImportDecks from '@/components/dashboard/ImportDecks';
 
 interface Project {
   id: string;
@@ -582,6 +584,14 @@ const Dashboard = () => {
               {/* Brand Kit Card - top of library */}
               <div className="mb-6">
                 <BrandKitCard />
+              </div>
+
+              {/* Slide Library Search + Import */}
+              <div className="mb-6 flex flex-col sm:flex-row gap-3">
+                <div className="flex-1">
+                  <SlideLibrary />
+                </div>
+                <ImportDecks onImported={fetchData} />
               </div>
 
               {/* Action bar */}

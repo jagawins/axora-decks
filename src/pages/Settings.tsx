@@ -56,7 +56,7 @@ type SettingsTab = "profile" | "brand" | "security" | "notifications" | "billing
 
 const TABS: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
   { id: "profile", label: "Profile", icon: User },
-  { id: "brand", label: "Workspace Defaults", icon: Palette },
+  { id: "brand", label: "Brand Kit", icon: Palette },
   { id: "security", label: "Security", icon: Shield },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "billing", label: "Billing", icon: CreditCard },
@@ -999,13 +999,131 @@ function BrandTab({
     });
   };
 
+  const { toast: brandToast } = useToast();
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      brandToast({ title: "Please upload an image file", variant: "destructive" });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      brandToast({ title: "Logo must be under 2 MB", variant: "destructive" });
+      return;
+    }
+    setUploadingLogo(true);
+    try {
+      const ext = file.name.split(".").pop() || "png";
+      const path = `logos/${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("brand-logos")
+        .upload(path, file, { upsert: true });
+      if (uploadErr) throw uploadErr;
+      const { data: urlData } = supabase.storage
+        .from("brand-logos")
+        .getPublicUrl(path);
+      const logoUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      setBrandKit({
+        ...brandKit,
+        logo: { ...brandKit.logo, url: logoUrl },
+      });
+      brandToast({ title: "Logo uploaded" });
+    } catch (err) {
+      brandToast({ title: "Upload failed", variant: "destructive" });
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
   return (
     <div className="space-y-8 max-w-lg">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Workspace Defaults</h2>
-        <p className="text-sm text-muted-foreground">Set default colors and fonts for new decks</p>
+        <h2 className="text-lg font-semibold text-foreground">Brand Kit</h2>
+        <p className="text-sm text-muted-foreground">
+          Set your brand identity. Logo, colors, and fonts apply automatically to every new deck.
+        </p>
         <Separator className="my-4" />
       </div>
+
+      {/* Logo */}
+      <div className="space-y-3">
+        <Label className="text-sm font-semibold">Company Logo</Label>
+        <div className="flex items-center gap-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-border/60 bg-muted/30 overflow-hidden">
+            {brandKit.logo?.url ? (
+              <img src={brandKit.logo.url} alt="Brand logo" className="h-full w-full object-contain p-1" />
+            ) : (
+              <span className="text-xs text-muted-foreground">No logo</span>
+            )}
+          </div>
+          <div className="space-y-1">
+            <label className="cursor-pointer">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted">
+                {uploadingLogo ? (
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading...</>
+                ) : (
+                  "Upload logo"
+                )}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleLogoUpload}
+                disabled={uploadingLogo}
+              />
+            </label>
+            {brandKit.logo?.url && (
+              <button
+                onClick={() => setBrandKit({ ...brandKit, logo: { ...brandKit.logo, url: null } })}
+                className="block text-xs text-muted-foreground hover:text-destructive"
+              >
+                Remove logo
+              </button>
+            )}
+            <p className="text-[11px] text-muted-foreground">PNG, SVG, or JPG. Max 2 MB.</p>
+          </div>
+        </div>
+        {brandKit.logo?.url && (
+          <div className="flex items-center gap-3 mt-2">
+            <Label className="text-xs text-muted-foreground">Placement</Label>
+            <div className="flex gap-2">
+              {(["top-left", "top-right", "none"] as const).map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setBrandKit({ ...brandKit, logo: { ...brandKit.logo, placement: p } })}
+                  className={cn(
+                    "rounded-md border px-2.5 py-1 text-xs transition-colors",
+                    (brandKit.logo?.placement || "top-left") === p
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-border text-muted-foreground hover:border-accent/40"
+                  )}
+                >
+                  {p === "none" ? "Hidden" : p === "top-left" ? "Top Left" : "Top Right"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <Separator />
+
+      {/* Brand Name */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold">Brand Name</Label>
+        <Input
+          value={brandKit.brandName || ""}
+          onChange={(e) => setBrandKit({ ...brandKit, brandName: e.target.value })}
+          placeholder="e.g. Acme Corp"
+          className="max-w-xs"
+        />
+        <p className="text-[11px] text-muted-foreground">Used in footer and title slides when generating decks</p>
+      </div>
+
+      <Separator />
 
       {/* Colors */}
       <div className="space-y-3">

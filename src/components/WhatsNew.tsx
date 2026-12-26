@@ -17,11 +17,12 @@ import { cn } from "@/lib/utils";
 import {
   X, Sparkles, Mic, BarChart3, Zap, QrCode,
   FileText, ArrowRight, Timer, Cloud, Video,
-  Presentation, ChevronRight, MessageSquare
+  Presentation, ChevronRight, MessageSquare,
+  Layers, Palette, Upload
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const CURRENT_VERSION = "2026.12";
+const CURRENT_VERSION = "2026.12.2";
 const STORAGE_KEY = "axiva_whats_new_dismissed";
 
 interface Feature {
@@ -35,6 +36,33 @@ interface Feature {
 }
 
 const FEATURES: Feature[] = [
+  {
+    icon: Layers,
+    badge: "NEW",
+    title: "Slide Library Search",
+    description: "Search across all your past decks by content, not just titles. Find that one slide you made last month and reuse it in a new deck instantly. DeckFinder-style search, built in.",
+    color: "#7C3AED",
+    cta: "Try It",
+    href: "/dashboard",
+  },
+  {
+    icon: Palette,
+    badge: "NEW",
+    title: "Brand Kit",
+    description: "Upload your logo, set your brand colors and fonts. Every deck AI generates uses your brand automatically. No more fixing colors after the fact.",
+    color: "#EC4899",
+    cta: "Set Up Brand",
+    href: "/settings?tab=brand",
+  },
+  {
+    icon: Upload,
+    badge: "NEW",
+    title: "Import Presentations",
+    description: "Drag and drop your existing .pptx files to bring them into AXIVA. AI extracts slide content so you can search, remix, and build on your best work.",
+    color: "#10B981",
+    cta: "Import",
+    href: "/dashboard",
+  },
   {
     icon: Presentation,
     badge: "NEW",
