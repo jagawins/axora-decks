@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/landing/Footer";
@@ -146,7 +147,7 @@ const FAQ = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-16 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           <div className="container-narrow relative z-10 text-center max-w-3xl mx-auto">
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
@@ -184,7 +185,7 @@ const FAQ = () => {
             ))}
 
             {/* Contact CTA */}
-            <div className="text-center pt-8 border-t border-border/30">
+            <div className="text-center pt-8 border-t border-white/[0.04]">
               <p className="text-muted-foreground">
                 Still have questions? Email us at{" "}
                 <a href="mailto:jagawins@gmail.com" className="text-accent hover:underline font-medium">

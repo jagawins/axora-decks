@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
 import Navbar from "@/components/landing/Navbar";
@@ -57,7 +58,7 @@ export default function ForSales() {
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10">Why sales teams choose AXIVA</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
               {FEATURES.map(f => (
-                <div key={f.title} className="rounded-2xl border border-border/50 bg-card/30 p-6 space-y-3">
+                <div key={f.title} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6 space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
                     <f.icon className="h-5 w-5 text-accent" />
                   </div>

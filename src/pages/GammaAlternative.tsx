@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, X, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -81,12 +82,12 @@ const GammaAlternative = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           
           <div className="container-narrow relative z-10">
             <div className="text-center max-w-4xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8">
                 <Sparkles className="h-4 w-4" />
                 <span>Gamma Alternative</span>
               </div>
@@ -114,7 +115,7 @@ const GammaAlternative = () => {
         </section>
 
         {/* Why Different */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Why AXIVA Is Different from Gamma
@@ -127,7 +128,7 @@ const GammaAlternative = () => {
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
               {["Board updates", "Strategy reviews", "Investor decks", "Leadership presentations"].map((item, i) => (
-                <div key={i} className="glass-card p-4 text-center">
+                <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-4 text-center">
                   <Check className="h-5 w-5 text-accent mx-auto mb-2" />
                   <p className="font-medium">{item}</p>
                 </div>
@@ -140,14 +141,14 @@ const GammaAlternative = () => {
         </section>
 
         {/* Structured Blocks */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Structured Blocks, Not Guesswork
             </h2>
             <div className="max-w-4xl mx-auto">
               <div className="grid md:grid-cols-2 gap-8">
-                <div className="glass-card p-8">
+                <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                   <h3 className="text-xl font-bold mb-4">AXIVA uses a block-based system:</h3>
                   <ul className="space-y-3">
                     {[
@@ -165,7 +166,7 @@ const GammaAlternative = () => {
                     ))}
                   </ul>
                 </div>
-                <div className="glass-card p-8">
+                <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                   <h3 className="text-xl font-bold mb-4">This ensures:</h3>
                   <ul className="space-y-3 mb-8">
                     {[
@@ -190,7 +191,7 @@ const GammaAlternative = () => {
         </section>
 
         {/* Executive Tone */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Executive Tone by Default
@@ -211,7 +212,7 @@ const GammaAlternative = () => {
         </section>
 
         {/* Export Ready */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Export-Ready for PowerPoint and PDF
@@ -227,7 +228,7 @@ const GammaAlternative = () => {
                   "No hidden styling",
                   "No visual noise"
                 ].map((item, i) => (
-                  <div key={i} className="glass-card p-4 text-center">
+                  <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-4 text-center">
                     <Check className="h-5 w-5 text-accent mx-auto mb-2" />
                     <p className="text-sm font-medium">{item}</p>
                   </div>
@@ -241,7 +242,7 @@ const GammaAlternative = () => {
         </section>
 
         {/* Feature Comparison */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               AXIVA vs Gamma: Feature Comparison
@@ -284,13 +285,13 @@ const GammaAlternative = () => {
         </section>
 
         {/* When to Choose */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               When to Choose AXIVA
             </h2>
             <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-              <div className="glass-card p-8 border-accent/20">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8 border-accent/20">
                 <h3 className="text-xl font-bold mb-4 text-accent">Choose AXIVA if you:</h3>
                 <ul className="space-y-3">
                   {[
@@ -306,7 +307,7 @@ const GammaAlternative = () => {
                   ))}
                 </ul>
               </div>
-              <div className="glass-card p-8">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                 <h3 className="text-xl font-bold mb-4">Choose Gamma if:</h3>
                 <ul className="space-y-3">
                   {[
@@ -325,14 +326,14 @@ const GammaAlternative = () => {
         </section>
 
         {/* FAQs */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Frequently Asked Questions
             </h2>
             <div className="max-w-3xl mx-auto space-y-6">
               {faqs.map((faq, i) => (
-                <div key={i} className="glass-card p-6">
+                <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6">
                   <h3 className="text-lg font-semibold mb-2">{faq.q}</h3>
                   <p className="text-muted-foreground">
                     {faq.a}
@@ -358,7 +359,7 @@ const GammaAlternative = () => {
         <CreatorNote />
 
         {/* Internal Links */}
-        <section className="py-12 border-t border-border/40">
+        <section className="py-12 border-t border-white/[0.04]">
           <div className="container-narrow">
             <div className="flex flex-wrap justify-center gap-6">
               <Link to="/powerpoint-ai" className="text-accent hover:underline">
@@ -375,9 +376,9 @@ const GammaAlternative = () => {
         </section>
 
         {/* CTA */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="glass-card p-12 text-center">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-12 text-center">
               <h2 className="text-3xl sm:text-4xl font-bold mb-6">
                 Ready to switch from Gamma?
               </h2>

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -49,7 +50,7 @@ const AIPresentationMaker = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-accent/[0.03] via-transparent to-transparent" />
         <div className="container-wide relative">
           <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-xs sm:text-sm font-medium mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-xs sm:text-sm font-medium mb-8">
               <Sparkles className="h-3.5 w-3.5" />
               AI Presentation Maker
             </div>
@@ -82,7 +83,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* Features */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">Not another generic slide generator</h2>
           <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-14">
@@ -90,7 +91,7 @@ const AIPresentationMaker = () => {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {features.map((f, i) => (
-              <div key={i} className="p-6 rounded-2xl border border-border/50 bg-card/50">
+              <div key={i} className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md">
                 <div className="p-3 rounded-xl bg-accent/10 w-fit mb-4">
                   <f.icon className="h-5 w-5 text-accent" />
                 </div>
@@ -103,7 +104,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* Use Cases */}
-      <section className="py-20 border-t border-border/40 bg-card/30">
+      <section className="py-20 border-t border-white/[0.04] bg-card/30">
         <div className="container-wide">
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-14">What can you build?</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
@@ -121,7 +122,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* How it works */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-14">From idea to deck in 3 steps</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
@@ -143,7 +144,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* Comparison callout */}
-      <section className="py-20 border-t border-border/40 bg-card/30">
+      <section className="py-20 border-t border-white/[0.04] bg-card/30">
         <div className="container-wide">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">How AXIVA compares</h2>
@@ -169,7 +170,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* FAQ */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">Frequently asked questions</h2>
@@ -205,7 +206,7 @@ const AIPresentationMaker = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-20 border-t border-border/40 bg-card/30">
+      <section className="py-20 border-t border-white/[0.04] bg-card/30">
         <div className="container-wide text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">Ready to build your next deck?</h2>
           <p className="text-muted-foreground mb-8 max-w-xl mx-auto">

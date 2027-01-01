@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Check, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -81,10 +82,10 @@ const BeautifulAiAlternative = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           <div className="container-narrow relative z-10 text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8">
               <Sparkles className="h-4 w-4" />
               <span>Beautiful.ai Alternative</span>
             </div>
@@ -112,7 +113,7 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* Core Difference */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               The Core Difference
@@ -132,7 +133,7 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* Feature Comparison */}
-        <section id="comparison" className="py-20 border-t border-border/30 scroll-mt-20">
+        <section id="comparison" className="py-20 border-t border-white/[0.04] scroll-mt-20">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Feature Comparison
@@ -161,14 +162,14 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* Where Beautiful.ai Falls Short */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-4xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Where Beautiful.ai Falls Short for Executives
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               {SHORTCOMINGS.map((item) => (
-                <div key={item.title} className="glass-card p-8">
+                <div key={item.title} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                   <h3 className="text-lg font-bold mb-3">"{item.title}"</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{item.body}</p>
                 </div>
@@ -178,14 +179,14 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* Migration Steps */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               How to Switch from Beautiful.ai to Axiva
             </h2>
             <div className="space-y-3">
               {MIGRATION_STEPS.map((step, i) => (
-                <div key={i} className="flex items-start gap-4 rounded-xl border border-border/50 bg-card/50 p-5">
+                <div key={i} className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-5">
                   <span className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/10 text-accent text-sm font-bold shrink-0">
                     {i + 1}
                   </span>
@@ -200,7 +201,7 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* FAQ */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Frequently Asked Questions
@@ -225,9 +226,9 @@ const BeautifulAiAlternative = () => {
         </section>
 
         {/* Bottom CTA */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="glass-card p-12 text-center">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-12 text-center">
               <h2 className="text-3xl sm:text-4xl font-bold mb-4">
                 Ready to Switch from Beautiful.ai?
               </h2>

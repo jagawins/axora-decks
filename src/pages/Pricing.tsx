@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import {
@@ -6,6 +6,7 @@ import {
   Users, Download, MessageSquare
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { motion, useInView } from "framer-motion";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/landing/Footer";
 import { Switch } from "@/components/ui/switch";
@@ -270,28 +271,49 @@ const Pricing = () => {
         {/* ═══ Hero ═══ */}
         <section className="relative pt-32 pb-16 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/3 w-[700px] h-[500px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px]" />
+            <div className="absolute top-1/3 right-1/4 w-[400px] h-[300px] bg-[#7c3aed]/[0.05] rounded-full blur-[140px]" />
           </div>
 
           <div className="container-narrow relative z-10">
             <div className="text-center max-w-4xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8"
+              >
                 <Sparkles className="h-4 w-4" />
                 <span>Simple, Transparent Pricing</span>
-              </div>
+              </motion.div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6"
+              >
                 Build executive decks{" "}
-                <span className="text-gradient">10x faster</span>
-              </h1>
+                <span className="text-accent">10x faster</span>
+              </motion.h1>
 
-              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-4">
+              <motion.p
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-4"
+              >
                 Start free. Upgrade when you need unlimited generations, brand kits, interactive blocks, and PowerPoint export.
-              </p>
+              </motion.p>
 
-              <p className="text-sm text-success font-medium mb-8">
-                ✦ 14-day free trial on all paid plans — no credit card required
-              </p>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0.3 }}
+                className="text-sm text-success font-medium mb-8"
+              >
+                14-day free trial on all paid plans — no credit card required
+              </motion.p>
 
               {/* Billing toggle */}
               <div className="flex items-center justify-center gap-3">
@@ -308,21 +330,27 @@ const Pricing = () => {
           </div>
         </section>
 
-        {/* ═══ Social Proof Stats Bar ═══ */}
+        {/* ═══ Social Proof Stats Bar — glass pills ═══ */}
         <section className="pb-12">
           <div className="container-narrow">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 rounded-2xl border border-border/50 bg-card/50 p-6 lg:p-8">
-              {SOCIAL_PROOF.map((item) => (
-                <div key={item.label} className="text-center">
-                  <p className="text-3xl lg:text-4xl font-bold text-accent mb-1">{item.metric}</p>
-                  <p className="text-sm text-muted-foreground">{item.label}</p>
-                </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {SOCIAL_PROOF.map((item, i) => (
+                <motion.div
+                  key={item.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.4, delay: 0.4 + i * 0.08 }}
+                  className="flex items-center gap-2.5 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md px-5 py-2.5"
+                >
+                  <span className="text-lg font-bold text-accent">{item.metric}</span>
+                  <span className="text-xs text-muted-foreground">{item.label}</span>
+                </motion.div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ═══ Pricing Cards ═══ */}
+        {/* ═══ Pricing Cards — frosted glass ═══ */}
         <section className="py-16">
           <div className="container-wide">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
@@ -331,12 +359,15 @@ const Pricing = () => {
                 const Icon = plan.icon;
 
                 return (
-                  <div
+                  <motion.div
                     key={i}
-                    className={`relative rounded-2xl border p-8 transition-all duration-300 ${
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.1 + i * 0.1, ease: [0.25, 0.1, 0.25, 1] }}
+                    className={`relative rounded-2xl border p-8 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 ${
                       plan.featured
-                        ? "border-accent/50 bg-accent/[0.03] ring-1 ring-accent/20 scale-[1.02] shadow-xl shadow-accent/5"
-                        : "border-border bg-card/50"
+                        ? "border-accent/30 bg-white/[0.04] shadow-xl shadow-accent/5"
+                        : "border-white/[0.06] bg-white/[0.025]"
                     } ${isCurrentPlan ? "ring-2 ring-success" : ""}`}
                   >
                     {plan.featured && !isCurrentPlan && (
@@ -407,7 +438,7 @@ const Pricing = () => {
                         </>
                       )}
                     </Button>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -416,18 +447,18 @@ const Pricing = () => {
 
 
 
-        {/* ═══ Feature Comparison Table ═══ */}
-        <section className="py-20 border-t border-border/30">
+        {/* ═══ Feature Comparison Table — glass ═══ */}
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-wide">
             <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4">Compare every feature</h2>
-              <p className="text-muted-foreground text-lg">See exactly what you get on each plan</p>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">Compare every feature</h2>
+              <p className="text-sm text-muted-foreground">See exactly what you get on each plan</p>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-white/[0.015] backdrop-blur-md">
               <table className="w-full min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-border">
+                  <tr className="border-b border-white/[0.06]">
                     <th className="text-left py-4 px-4 text-sm font-medium text-muted-foreground w-[35%]">Feature</th>
                     <th className="text-center py-4 px-4 text-sm font-bold w-[16%]">Free</th>
                     <th className="text-center py-4 px-4 text-sm font-bold text-accent w-[16%]">
@@ -472,19 +503,19 @@ const Pricing = () => {
           </div>
         </section>
 
-        {/* ═══ FAQ ═══ */}
-        <section className="py-20 border-t border-border/30">
+        {/* ═══ FAQ — glass accordion ═══ */}
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently asked questions</h2>
+            <div className="text-center mb-10">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">Frequently asked questions</h2>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-3">
+            <div className="max-w-2xl mx-auto space-y-2.5">
               {FAQ_ITEMS.map((item, i) => (
                 <button
                   key={i}
                   onClick={() => setExpandedFaq(expandedFaq === i ? null : i)}
-                  className="w-full text-left rounded-xl border border-border/50 bg-card/30 hover:bg-card/60 transition-colors"
+                  className="w-full text-left rounded-xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md hover:border-white/[0.1] hover:bg-white/[0.04] transition-all"
                 >
                   <div className="px-6 py-4 flex items-center justify-between gap-4">
                     <span className="font-medium text-foreground">{item.q}</span>
@@ -501,10 +532,11 @@ const Pricing = () => {
           </div>
         </section>
 
-        {/* ═══ Final CTA ═══ */}
-        <section className="py-20 border-t border-border/30">
-          <div className="container-narrow">
-            <div className="text-center glass-card p-12 md:p-16">
+        {/* ═══ Final CTA — glass with gradient orb ═══ */}
+        <section className="relative py-20 border-t border-white/[0.04] overflow-hidden">
+          <div className="absolute inset-0"><div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[#3b82f6]/[0.07] rounded-full blur-[150px]" /></div>
+          <div className="container-narrow relative">
+            <div className="text-center rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-10 md:p-14">
               <Shield className="h-10 w-10 text-accent mx-auto mb-6" />
               <h2 className="text-3xl sm:text-4xl font-bold mb-4">
                 Risk-free. Cancel anytime.

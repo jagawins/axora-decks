@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -117,7 +118,7 @@ const About = () => {
         {/* Hero Section */}
         <section className="relative pt-32 pb-16 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           
           <div className="container-narrow relative z-10">
@@ -128,7 +129,7 @@ const About = () => {
               </h1>
 
               {/* Founder Card */}
-              <div className="glass-card overflow-hidden mb-16">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md overflow-hidden mb-16">
                 {/* Header gradient band */}
                 <div className="h-32 bg-gradient-to-r from-[hsl(210,100%,95%)] to-[hsl(210,100%,88%)]" />
                 
@@ -211,7 +212,7 @@ const About = () => {
                 
                 <div className="grid gap-6">
                   {philosophyItems.map((item, i) => (
-                    <div key={i} className="glass-card p-6">
+                    <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6">
                       <h3 className="text-xl font-bold mb-3 text-accent">{i + 1}. {item.title}</h3>
                       <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                     </div>
@@ -243,7 +244,7 @@ const About = () => {
               <div className="mb-16">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-6">Why the name AXIVA?</h2>
                 
-                <div className="glass-card p-8 border-accent/20">
+                <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8 border-accent/20">
                   <p className="text-lg text-muted-foreground mb-4">AXIVA represents:</p>
                   
                   <div className="text-center py-6">
@@ -289,7 +290,7 @@ const About = () => {
         </section>
 
         {/* Links Section */}
-        <section className="py-12 border-t border-border/40">
+        <section className="py-12 border-t border-white/[0.04]">
           <div className="container-narrow">
             <div className="flex flex-wrap justify-center gap-6">
               <Link to="/ai-deck-generator" className="text-accent hover:underline">

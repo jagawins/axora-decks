@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Check } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -79,10 +80,10 @@ const InvestorPitchDeck = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           <div className="container-narrow relative z-10 text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8">
               <Sparkles className="h-4 w-4" />
               <span>AI Pitch Deck Generator</span>
             </div>
@@ -112,7 +113,7 @@ const InvestorPitchDeck = () => {
         {/* Stat Bar */}
         <section className="pb-16">
           <div className="container-narrow">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 rounded-2xl border border-border/50 bg-card/50 p-6 lg:p-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6 lg:p-8">
               {SOCIAL_PROOF.map((item) => (
                 <div key={item.label} className="text-center">
                   <p className="text-3xl lg:text-4xl font-bold text-accent mb-1">{item.metric}</p>
@@ -124,7 +125,7 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* Why Founders Waste Time */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Why Most Founders Waste Days on Their Pitch Deck
@@ -145,7 +146,7 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* 10-Slide Framework */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-4">
               The 10-Slide Framework Axiva Uses
@@ -155,7 +156,7 @@ const InvestorPitchDeck = () => {
             </p>
             <div className="max-w-3xl mx-auto space-y-3">
               {FRAMEWORK.map((item) => (
-                <div key={item.num} className="flex items-start gap-4 rounded-xl border border-border/50 bg-card/50 p-5">
+                <div key={item.num} className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-5">
                   <span className="flex items-center justify-center w-8 h-8 rounded-full bg-accent text-accent-foreground text-sm font-bold shrink-0">
                     {item.num}
                   </span>
@@ -170,14 +171,14 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* How Axiva Builds */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               How Axiva Builds Your Pitch Deck
             </h2>
             <div className="space-y-4">
               {STEPS.map((step, i) => (
-                <div key={i} className="flex items-start gap-4 rounded-xl border border-border/50 bg-card/50 p-5">
+                <div key={i} className="flex items-start gap-4 rounded-xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-5">
                   <span className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/10 text-accent text-sm font-bold shrink-0">
                     {i + 1}
                   </span>
@@ -196,14 +197,14 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* Templates Grid */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Purpose-Built Templates for Every Stage
             </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {TEMPLATES.map((t) => (
-                <div key={t.title} className="glass-card p-6">
+                <div key={t.title} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6">
                   <h3 className="text-lg font-bold mb-2">{t.title}</h3>
                   <p className="text-sm text-muted-foreground">{t.desc}</p>
                 </div>
@@ -213,7 +214,7 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* FAQ */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow max-w-3xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Frequently Asked Questions
@@ -238,9 +239,9 @@ const InvestorPitchDeck = () => {
         </section>
 
         {/* Bottom CTA */}
-        <section className="py-20 border-t border-border/30">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="glass-card p-12 text-center">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-12 text-center">
               <h2 className="text-3xl sm:text-4xl font-bold mb-4">
                 Ready to Build Your Pitch Deck?
               </h2>

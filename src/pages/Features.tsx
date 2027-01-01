@@ -1,11 +1,14 @@
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Brain, FileOutput, BarChart3, Timer, ExternalLink, MousePointerClick, LayoutGrid, GitBranch, Target, TrendingUp, Calendar, Layers, Image, ToggleLeft, Shield, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { motion, useInView } from "framer-motion";
 import MarketingHeader from "@/components/MarketingHeader";
 import Footer from "@/components/landing/Footer";
 import AIChatbot from "@/components/AIChatbot";
 import { cn } from "@/lib/utils";
+import { SparkBars } from "@/components/micro/SparkBars";
 
 const heroFeatures = [
   { label: "Delivery Coaching", icon: Target },
@@ -36,70 +39,160 @@ const blockTypeGrid = [
   { icon: Image, name: "AI Images", color: "#EC4899" },
 ];
 
+function AnimatedSection({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      className={className}
+    >{children}</motion.div>
+  );
+}
+
 const Features = () => (
   <div className="min-h-screen bg-background">
     <Helmet>
-      <title>AXIVA Features — Webinar deck, speech prep, live polls in one tool</title>
-      <meta name="description" content="AXIVA features: AI deck generation, 23 timeline styles, 25+ block types, live audience polls with QR codes, speech prep, and PPTX export." />
+      <title>AXIVA Features — AI decks, live polls, word clouds, meeting notes, speech coaching</title>
+      <meta name="description" content="AXIVA features: AI deck generation, live polls, word clouds, Q&A, meeting notes, speech coaching, brand kit, 98 templates, PPTX export. One tool for the full presentation lifecycle." />
       <link rel="canonical" href="https://axiva.ai/features" />
-      <meta property="og:title" content="AXIVA Features — One tool for your entire webinar" />
-      <meta property="og:description" content="AI deck generation, 23 timeline styles, live polls with QR codes, speech prep, PPTX export." />
+      <meta property="og:title" content="AXIVA Features — Create, engage, present, follow up" />
+      <meta property="og:description" content="AI deck generation, live polls, word clouds, Q&A, meeting notes to deck, speech coaching, brand kit, PPTX export." />
       <meta property="og:url" content="https://axiva.ai/features" />
     </Helmet>
     <MarketingHeader />
     <main>
+      {/* Hero */}
       <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden"><div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" /></div>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/3 w-[700px] h-[500px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px]" />
+          <div className="absolute top-1/3 right-1/4 w-[400px] h-[300px] bg-[#7c3aed]/[0.05] rounded-full blur-[140px]" />
+        </div>
         <div className="container-narrow relative z-10 text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8"><Sparkles className="h-4 w-4" /><span>Executive-Grade Features</span></div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6">Everything executives need.{" "}<span className="text-gradient">Nothing they don't.</span></h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-10">Live dashboard embeds. 23 timeline styles. Smart consulting layouts. CTA buttons for approvals. Not just slides. A decision-making platform.</p>
-          <div className="flex flex-wrap justify-center gap-3">{heroFeatures.map(f => (<div key={f.label} className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-card/50 text-sm font-medium"><f.icon className="h-4 w-4 text-accent" />{f.label}</div>))}</div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8"
+          >
+            <Sparkles className="h-4 w-4" /><span>Full Platform</span>
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6"
+          >
+            Create. Engage.{" "}<span className="text-accent">Present.</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-10"
+          >
+            AI builds the deck. Audience interacts via QR. Meetings become slides. Brand applied automatically. One tool for the full lifecycle.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="flex flex-wrap justify-center gap-3"
+          >
+            {heroFeatures.map((f, i) => (
+              <motion.div
+                key={f.label}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, delay: 0.4 + i * 0.06 }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-sm font-medium"
+              >
+                <f.icon className="h-4 w-4 text-accent" />{f.label}
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      <section className="py-20 border-t border-border/40">
-        <div className="container-narrow space-y-24">
+      {/* Feature blocks — frosted glass cards with scroll animations */}
+      <section className="py-20 border-t border-white/[0.04]">
+        <div className="container-narrow space-y-16">
           {featureBlocks.map((feature, i) => (
-            <div key={i} className={cn("flex flex-col gap-8", i % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row")}>
-              <div className="flex-1">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-5" style={{ background: `${feature.color}15` }}><feature.icon className="h-6 w-6" style={{ color: feature.color }} /></div>
-                <p className="text-accent text-sm font-medium uppercase tracking-wider mb-2">{feature.subtitle}</p>
-                <h2 className="text-3xl font-bold mb-4">{feature.title}</h2>
-                <p className="text-lg text-muted-foreground mb-6">{feature.description}</p>
-                <Link to={feature.cta.href}><Button variant="hero" className="group">{feature.cta.text}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
-              </div>
-              <div className="flex-1">
-                <div className="rounded-2xl border border-border/50 bg-card/30 p-6 space-y-3">
-                  {feature.details.map((d, j) => (<div key={j} className="flex items-start gap-3"><div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style={{ background: feature.color }} /><p className="text-sm text-foreground/80">{d}</p></div>))}
+            <AnimatedSection key={i} delay={0.05}>
+              <div className={cn("flex flex-col gap-6", i % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row")}>
+                <div className="flex-1">
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg mb-4" style={{ background: `${feature.color}15` }}>
+                    <feature.icon className="h-5 w-5" style={{ color: feature.color }} />
+                  </div>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest mb-2" style={{ color: feature.color }}>{feature.subtitle}</p>
+                  <h2 className="text-2xl sm:text-3xl font-bold mb-3">{feature.title}</h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-5">{feature.description}</p>
+                  <Link to={feature.cta.href}>
+                    <Button variant="hero" size="sm" className="group gap-1.5">
+                      {feature.cta.text}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Button>
+                  </Link>
+                </div>
+                <div className="flex-1">
+                  <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-5 space-y-2.5">
+                    {feature.details.map((d, j) => (
+                      <div key={j} className="flex items-start gap-3">
+                        <div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style={{ background: feature.color }} />
+                        <p className="text-xs text-foreground/80 leading-relaxed">{d}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            </AnimatedSection>
           ))}
         </div>
       </section>
 
-      <section className="py-20 border-t border-border/40 bg-muted/20">
+      {/* Block types — glass grid */}
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-narrow">
-          <div className="text-center mb-12"><h2 className="text-3xl font-bold mb-3">25+ Specialized Block Types</h2><p className="text-muted-foreground">Every block designed for executive communication</p></div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{blockTypeGrid.map(b => (<div key={b.name} className="p-4 rounded-xl border border-border/50 bg-card/40 text-center"><div className="inline-flex items-center justify-center w-10 h-10 rounded-lg mb-2" style={{ background: `${b.color}15` }}><b.icon className="h-5 w-5" style={{ color: b.color }} /></div><p className="text-sm font-medium">{b.name}</p></div>))}</div>
-        </div>
-      </section>
-
-      <section className="py-20 border-t border-border/40">
-        <div className="container-narrow">
-          <div className="glass-card p-12 text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">See it in action</h2>
-            <p className="text-muted-foreground mb-8 max-w-lg mx-auto">Create a board-ready deck in under 2 minutes. 14-day free trial. No credit card required.</p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/auth"><Button variant="hero" size="xl" className="group">Try AXIVA Free<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" /></Button></Link>
-              <Link to="/templates"><Button variant="outline" size="xl">Browse Templates</Button></Link>
+          <AnimatedSection>
+            <div className="text-center mb-10">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">25+ Specialized Block Types</h2>
+              <p className="text-sm text-muted-foreground">Every block designed for executive communication</p>
             </div>
+          </AnimatedSection>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {blockTypeGrid.map((b, i) => (
+              <AnimatedSection key={b.name} delay={i * 0.05}>
+                <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-center transition-all hover:border-white/[0.12] hover:bg-white/[0.04]">
+                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg mb-2" style={{ background: `${b.color}15` }}>
+                    <b.icon className="h-4 w-4" style={{ color: b.color }} />
+                  </div>
+                  <p className="text-xs font-semibold">{b.name}</p>
+                </div>
+              </AnimatedSection>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* CTA */}
+      <section className="relative py-20 border-t border-white/[0.04] overflow-hidden">
+        <div className="absolute inset-0"><div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[#3b82f6]/[0.07] rounded-full blur-[150px]" /></div>
+        <AnimatedSection className="container-narrow relative">
+          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-10 sm:p-12 text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-3">See it in action</h2>
+            <p className="text-sm text-muted-foreground mb-6 max-w-lg mx-auto">Create a board-ready deck in under 2 minutes. Free to start. No credit card.</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/auth"><Button variant="hero" className="group gap-1.5 shadow-lg shadow-accent/20">Try AXIVA Free<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></Button></Link>
+              <Link to="/templates"><Button variant="outline">Browse Templates</Button></Link>
+            </div>
+          </div>
+        </AnimatedSection>
+      </section>
     </main>
-    <Footer />
+    <Footer compact />
     <AIChatbot />
   </div>
 );

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
 import Navbar from "@/components/landing/Navbar";
@@ -62,7 +63,7 @@ export default function ForConsultants() {
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10">Sound familiar?</h2>
             <div className="space-y-4">
               {PAIN_POINTS.map(p => (
-                <div key={p.pain} className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl border border-border/50 bg-card/30">
+                <div key={p.pain} className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md">
                   <div className="flex items-start gap-3">
                     <span className="text-red-500 text-lg mt-0.5">✗</span>
                     <p className="text-sm text-muted-foreground">{p.pain}</p>
@@ -84,7 +85,7 @@ export default function ForConsultants() {
             <p className="text-muted-foreground mb-8 max-w-lg mx-auto">Every template uses answer-first structure. Customize with AI in seconds.</p>
             <div className="flex flex-wrap gap-2 justify-center max-w-2xl mx-auto mb-8">
               {TEMPLATES.map(t => (
-                <span key={t} className="text-xs px-3 py-1.5 rounded-full border border-border/50 bg-card/30">{t}</span>
+                <span key={t} className="text-xs px-3 py-1.5 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md">{t}</span>
               ))}
             </div>
             <Link to="/templates">

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
 import SeoHead from "@/components/SeoHead";
 import Navbar from "@/components/landing/Navbar";
@@ -215,7 +216,7 @@ export default function Templates() {
                             </div>
                           )}
                         </div>
-                        <div className="px-5 py-4 border-t border-border/30">
+                        <div className="px-5 py-4 border-t border-white/[0.04]">
                           <h3 className="font-semibold text-foreground group-hover:text-accent transition-colors text-[15px] tracking-tight">
                             {t.title}
                           </h3>

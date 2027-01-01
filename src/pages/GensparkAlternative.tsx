@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, X, Sparkles, Minus, Zap, Shield, FileDown, Target, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -63,7 +64,7 @@ const GensparkAlternative = () => {
       <section className="pt-32 pb-20">
         <div className="container-wide">
           <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-xs sm:text-sm font-medium mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-xs sm:text-sm font-medium mb-8">
               <Target className="h-3.5 w-3.5" />
               GenSpark Alternative
             </div>
@@ -98,7 +99,7 @@ const GensparkAlternative = () => {
       </section>
 
       {/* Key differentiators */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">Why executives choose AXIVA over GenSpark</h2>
           <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-14">
@@ -128,7 +129,7 @@ const GensparkAlternative = () => {
                 desc: "AXIVA does one thing exceptionally well. No 30+ AI models to configure, no workspace to learn. Just paste your topic and get a polished deck.",
               },
             ].map((item, i) => (
-              <div key={i} className="p-6 rounded-2xl border border-border/50 bg-card/50">
+              <div key={i} className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md">
                 <div className="p-3 rounded-xl bg-accent/10 w-fit mb-4">
                   <item.icon className="h-5 w-5 text-accent" />
                 </div>
@@ -141,7 +142,7 @@ const GensparkAlternative = () => {
       </section>
 
       {/* Comparison table */}
-      <section className="py-20 border-t border-border/40 bg-card/30">
+      <section className="py-20 border-t border-white/[0.04] bg-card/30">
         <div className="container-wide">
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">Feature-by-feature comparison</h2>
           <div className="max-w-3xl mx-auto overflow-x-auto">
@@ -187,7 +188,7 @@ const GensparkAlternative = () => {
       </section>
 
       {/* Who is this for */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">Choose the right tool for your need</h2>
@@ -210,7 +211,7 @@ const GensparkAlternative = () => {
                   ))}
                 </div>
               </div>
-              <div className="p-6 rounded-2xl border border-border/50 bg-card/50">
+              <div className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md">
                 <h3 className="font-bold text-lg mb-3">Choose GenSpark if you need...</h3>
                 <div className="space-y-3">
                   {[
@@ -234,7 +235,7 @@ const GensparkAlternative = () => {
       </section>
 
       {/* FAQ with schema */}
-      <section className="py-20 border-t border-border/40 bg-card/30">
+      <section className="py-20 border-t border-white/[0.04] bg-card/30">
         <div className="container-wide">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">Frequently asked questions</h2>
@@ -272,7 +273,7 @@ const GensparkAlternative = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-20 border-t border-border/40">
+      <section className="py-20 border-t border-white/[0.04]">
         <div className="container-wide">
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="text-2xl sm:text-3xl font-bold mb-4">

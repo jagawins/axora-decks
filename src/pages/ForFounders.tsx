@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
 import Navbar from "@/components/landing/Navbar";
@@ -56,7 +57,7 @@ export default function ForFounders() {
             <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10">Every deck a founder needs</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
               {USE_CASES.map(uc => (
-                <div key={uc.title} className="rounded-2xl border border-border/50 bg-card/30 p-6 space-y-3">
+                <div key={uc.title} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6 space-y-3">
                   <h3 className="text-base font-bold">{uc.title}</h3>
                   <p className="text-sm text-muted-foreground">{uc.desc}</p>
                   <p className="text-[10px] text-accent font-semibold">Templates: {uc.templates}</p>

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Check } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -51,12 +52,12 @@ const PowerPointAI = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           
           <div className="container-narrow relative z-10">
             <div className="text-center max-w-4xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8">
                 <Sparkles className="h-4 w-4" />
                 <span>PowerPoint AI</span>
               </div>
@@ -84,7 +85,7 @@ const PowerPointAI = () => {
         </section>
 
         {/* AI That Thinks in Slides */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               AI That Thinks in Slides, Not Prompts
@@ -95,7 +96,7 @@ const PowerPointAI = () => {
               </p>
               <div className="grid sm:grid-cols-3 gap-4">
                 {["Slide hierarchy", "Logical flow", "Clear talking points"].map((item, i) => (
-                  <div key={i} className="glass-card p-6">
+                  <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6">
                     <Check className="h-6 w-6 text-accent mx-auto mb-3" />
                     <p className="font-medium">{item}</p>
                   </div>
@@ -109,7 +110,7 @@ const PowerPointAI = () => {
         </section>
 
         {/* Built for PowerPoint Export */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">
               Built for PowerPoint Export
@@ -125,7 +126,7 @@ const PowerPointAI = () => {
                   "Tables that survive export",
                   "Layouts that don't collapse"
                 ].map((item, i) => (
-                  <div key={i} className="glass-card p-4 text-center">
+                  <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-4 text-center">
                     <Check className="h-5 w-5 text-accent mx-auto mb-2" />
                     <p className="text-sm font-medium">{item}</p>
                   </div>
@@ -139,14 +140,14 @@ const PowerPointAI = () => {
         </section>
 
         {/* Use Cases */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Typical PowerPoint Use Cases
             </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-4xl mx-auto">
               {useCases.map((item, i) => (
-                <div key={i} className="glass-card p-4 text-center">
+                <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-4 text-center">
                   <p className="font-medium">{item}</p>
                 </div>
               ))}
@@ -155,13 +156,13 @@ const PowerPointAI = () => {
         </section>
 
         {/* Improves Workflows */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               How AXOR Improves PowerPoint Workflows
             </h2>
             <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-              <div className="glass-card p-8">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                 <h3 className="text-xl font-bold mb-4 text-destructive/80">Instead of:</h3>
                 <ul className="space-y-3">
                   {[
@@ -176,7 +177,7 @@ const PowerPointAI = () => {
                   ))}
                 </ul>
               </div>
-              <div className="glass-card p-8 border-accent/20">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8 border-accent/20">
                 <h3 className="text-xl font-bold mb-4 text-accent">You start with:</h3>
                 <ul className="space-y-3">
                   {[
@@ -196,14 +197,14 @@ const PowerPointAI = () => {
         </section>
 
         {/* FAQs */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12">
               Frequently Asked Questions
             </h2>
             <div className="max-w-3xl mx-auto space-y-6">
               {faqs.map((faq, i) => (
-                <div key={i} className="glass-card p-6">
+                <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6">
                   <h3 className="text-lg font-semibold mb-2">{faq.q}</h3>
                   <p className="text-muted-foreground">
                     {faq.a}
@@ -229,7 +230,7 @@ const PowerPointAI = () => {
         <CreatorNote />
 
         {/* Internal Links */}
-        <section className="py-12 border-t border-border/40">
+        <section className="py-12 border-t border-white/[0.04]">
           <div className="container-narrow">
             <div className="flex flex-wrap justify-center gap-6">
               <Link to="/gamma-alternative" className="text-accent hover:underline">
@@ -246,9 +247,9 @@ const PowerPointAI = () => {
         </section>
 
         {/* CTA */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="glass-card p-12 text-center">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-12 text-center">
               <h2 className="text-3xl sm:text-4xl font-bold mb-6">
                 Start creating PowerPoint decks with AI
               </h2>

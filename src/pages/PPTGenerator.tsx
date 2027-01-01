@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, CheckCircle, FileOutput } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -23,12 +24,12 @@ const PPTGenerator = () => {
         {/* Hero */}
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/10 rounded-full blur-[120px] opacity-60" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[#3b82f6]/[0.08] rounded-full blur-[160px] opacity-60" />
           </div>
           
           <div className="container-narrow relative z-10">
             <div className="text-center max-w-4xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/20 bg-accent/5 text-accent text-sm font-medium mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md text-accent text-sm font-medium mb-8">
                 <Sparkles className="h-4 w-4" />
                 <span>Online PPT Generator</span>
               </div>
@@ -54,14 +55,14 @@ const PPTGenerator = () => {
         </section>
 
         {/* Built for Business */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <h2 className="text-3xl sm:text-4xl font-bold text-center mb-16">
               Built for Real Business Use
             </h2>
             
             <div className="max-w-2xl mx-auto">
-              <div className="glass-card p-8">
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-8">
                 <p className="text-lg text-muted-foreground mb-6">AXIVA creates:</p>
                 <ul className="space-y-4">
                   {slideTypes.map((item, i) => (
@@ -77,7 +78,7 @@ const PPTGenerator = () => {
         </section>
 
         {/* Exports */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
             <div className="max-w-3xl mx-auto text-center">
               <div className="h-16 w-16 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto mb-8">
@@ -101,9 +102,9 @@ const PPTGenerator = () => {
         <CreatorNote />
 
         {/* CTA */}
-        <section className="py-20 border-t border-border/40">
+        <section className="py-20 border-t border-white/[0.04]">
           <div className="container-narrow">
-            <div className="glass-card p-12 text-center">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-12 text-center">
               <h2 className="text-3xl sm:text-4xl font-bold mb-6">
                 Generate your first deck free
               </h2>

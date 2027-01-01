@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -242,13 +243,13 @@ export default function AllHands() {
             <p className="text-muted-foreground text-center mb-12 max-w-lg mx-auto">Each use case comes with ready-to-use poll questions you can create in seconds.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
               {USE_CASES.map(uc => (
-                <div key={uc.title} className="rounded-2xl border border-border/50 bg-card/30 p-6 space-y-3 hover:bg-card/60 transition-all">
+                <div key={uc.title} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md p-6 space-y-3 hover:bg-card/60 transition-all">
                   <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
                     <uc.icon className="h-5 w-5 text-accent" />
                   </div>
                   <h3 className="text-base font-bold">{uc.title}</h3>
                   <p className="text-sm text-muted-foreground">{uc.desc}</p>
-                  <div className="space-y-1 pt-2 border-t border-border/30">
+                  <div className="space-y-1 pt-2 border-t border-white/[0.04]">
                     <p className="text-[9px] font-bold text-accent uppercase tracking-wider">Sample polls</p>
                     {uc.polls.map((p, i) => (
                       <p key={i} className="text-[11px] text-muted-foreground flex items-start gap-1.5">

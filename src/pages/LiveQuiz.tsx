@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -281,7 +282,7 @@ export default function LiveQuiz() {
             <p className="text-muted-foreground text-center mb-12 max-w-lg mx-auto">Same infrastructure as live polls. New, fun format.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
               {FEATURES.map(f => (
-                <div key={f.title} className="p-6 rounded-2xl border border-border/50 bg-card/30 hover:bg-card/60 transition-all space-y-3">
+                <div key={f.title} className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md hover:bg-card/60 transition-all space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
                     <f.icon className="h-5 w-5 text-accent" />
                   </div>
@@ -300,7 +301,7 @@ export default function LiveQuiz() {
             <p className="text-muted-foreground text-center mb-10 max-w-lg mx-auto">Anywhere you'd normally lecture, you can ask instead.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
               {USE_CASES.map(u => (
-                <div key={u.title} className="p-6 rounded-2xl border border-border/50 bg-card/30 space-y-2">
+                <div key={u.title} className="p-6 rounded-2xl border border-white/[0.06] bg-white/[0.025] backdrop-blur-md space-y-2">
                   <div className="flex items-center gap-2">
                     <Timer className="h-4 w-4 text-accent" />
                     <h3 className="text-base font-bold">{u.title}</h3>

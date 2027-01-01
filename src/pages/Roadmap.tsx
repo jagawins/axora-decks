@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { CheckCircle, Clock, Sparkles } from "lucide-react";
 import SeoHead from "@/components/SeoHead";
