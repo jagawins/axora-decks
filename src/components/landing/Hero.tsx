@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import SampleDeckExplorer from "@/components/sample/SampleDeckExplorer";
+import HeroProductDemo from "@/components/landing/HeroProductDemo";
 import {
   saveCreateDraft,
   MAX_PROMPT_LENGTH,
@@ -338,14 +338,14 @@ const Hero = () => {
             </motion.form>
           </div>
 
-          {/* ── Right column: real, inspectable product proof ── */}
+          {/* ── Right column: auto-playing product demo ── */}
           <motion.div
             className="lg:pt-2"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.3 }}
           >
-            <SampleDeckExplorer compact showDeckTabs={false} initialSlide={2} />
+            <HeroProductDemo />
           </motion.div>
         </div>
       </div>
