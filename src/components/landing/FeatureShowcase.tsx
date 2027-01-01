@@ -12,6 +12,8 @@ import {
   Zap, ArrowRight, Cloud, MessageSquare, Layers,
   Palette, Upload, QrCode,
 } from "lucide-react";
+import { SparkBars } from "@/components/micro/SparkBars";
+import { QuotaRing } from "@/components/micro/QuotaRing";
 
 interface Feature {
   icon: React.ElementType;
@@ -140,32 +142,22 @@ const GlassCard = ({ children, className, delay = 0, inView, span }: {
 
 /* ── Live miniatures inside feature cards ── */
 
-function MiniPoll({ inView }: { inView: boolean }) {
+function MiniPoll() {
   return (
-    <div className="mt-3 space-y-1.5">
-      {[
-        { label: "Approve", pct: 68, delay: 0 },
-        { label: "Delay", pct: 22, delay: 0.2 },
-        { label: "More data", pct: 10, delay: 0.4 },
-      ].map((o) => (
-        <div key={o.label} className="relative h-6 rounded-md bg-white/[0.04] overflow-hidden">
-          <motion.div
-            className="absolute inset-y-0 left-0 rounded-md bg-[#3b82f6]/20"
-            initial={{ width: "0%" }}
-            animate={inView ? { width: `${o.pct}%` } : {}}
-            transition={{ duration: 1, delay: 0.5 + o.delay, ease: "easeOut" }}
-          />
-          <div className="relative flex items-center justify-between px-2 h-full">
-            <span className="text-[10px] font-medium text-muted-foreground">{o.label}</span>
-            <motion.span
-              className="text-[10px] font-bold text-accent"
-              initial={{ opacity: 0 }}
-              animate={inView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.3, delay: 1 + o.delay }}
-            >{o.pct}%</motion.span>
-          </div>
-        </div>
-      ))}
+    <div className="mt-3">
+      <SparkBars
+        data={[
+          { label: "Mon", value: 42, color: "#3b82f6" },
+          { label: "Tue", value: 68, color: "#3b82f6" },
+          { label: "Wed", value: 35, color: "#3b82f6" },
+          { label: "Thu", value: 89, color: "#3b82f6" },
+          { label: "Fri", value: 54, color: "#3b82f6" },
+          { label: "Sat", value: 27, color: "#3b82f6" },
+          { label: "Sun", value: 71, color: "#3b82f6" },
+          { label: "Mon", value: 63, color: "#3b82f6" },
+        ]}
+        height={40}
+      />
     </div>
   );
 }
@@ -279,9 +271,10 @@ export default function FeatureShowcase() {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   One sentence becomes a full deck. Answer-first structure, action titles, evidence slides. 98 templates, 20 themes. Under 15 seconds.
                 </p>
-              </div>
-              <div className="sm:w-48 shrink-0">
                 <MiniSlides inView={inView} />
+              </div>
+              <div className="hidden sm:flex shrink-0 items-center">
+                <QuotaRing value={96} label="Quality" sublabel="Auto-validated" size={72} color="#7c3aed" />
               </div>
             </div>
           </GlassCard>
@@ -296,7 +289,7 @@ export default function FeatureShowcase() {
               <span className="rounded-full bg-accent/10 px-1.5 py-px text-[8px] font-bold text-accent">NEW</span>
             </div>
             <p className="text-[10px] text-muted-foreground">QR code. Phone to vote. Results live.</p>
-            <MiniPoll inView={inView} />
+            <MiniPoll />
           </GlassCard>
 
           {/* Word cloud */}

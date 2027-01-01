@@ -4,11 +4,12 @@
  * Like Gamma's template grid that makes you want to click.
  */
 
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, useInView } from "framer-motion";
+import { HeatCells, generateHeatData } from "@/components/micro/HeatCells";
 
 const SAMPLE_TEMPLATES = [
   { title: "Board Update", category: "Strategy", gradient: "from-slate-700 to-blue-900", text: "text-blue-100" },
@@ -24,6 +25,7 @@ const SAMPLE_TEMPLATES = [
 export default function TemplateSampler() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const heatData = useMemo(() => generateHeatData(16, 5), []);
 
   return (
     <section className="px-4 py-16 sm:py-20 border-t border-border/30" ref={ref}>
@@ -75,6 +77,20 @@ export default function TemplateSampler() {
             </motion.div>
           ))}
         </div>
+
+        {/* Activity heat map — shows templates are actively used */}
+        <motion.div
+          className="mt-6 flex items-center justify-between rounded-xl border border-white/[0.05] bg-white/[0.02] px-4 py-3"
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.5, delay: 0.8 }}
+        >
+          <div>
+            <p className="text-[10px] font-semibold text-muted-foreground">Template usage this month</p>
+            <p className="text-[9px] text-muted-foreground/50">Active across all categories</p>
+          </div>
+          <HeatCells data={heatData} cellSize={8} color="#3b82f6" />
+        </motion.div>
       </div>
     </section>
   );
