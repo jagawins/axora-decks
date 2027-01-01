@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isProvenAdmin } from "../_shared/email-proof.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1109,14 +1110,13 @@ serve(async (req) => {
     }
 
     // Verify JWT and admin access
-    const ADMIN_EMAILS = ['jag@axiva.ai', 'jag@verityaxis.com'];
     const _authClient = createClient(supabaseUrl, supabaseAnonKey);
     const { data: { user: _authUser }, error: _authError } = await _authClient.auth.getUser(authHeader.replace("Bearer ", ""));
     if (_authError || !_authUser) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    if (!_authUser.email || !ADMIN_EMAILS.includes(_authUser.email)) {
+    if (!isProvenAdmin(_authUser, authHeader.replace("Bearer ", ""))) {
       return new Response(JSON.stringify({ error: "Forbidden — admin only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 

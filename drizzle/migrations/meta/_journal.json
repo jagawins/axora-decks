@@ -57,6 +57,13 @@
       "when": 1798297814260,
       "tag": "0007_deck_imports_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798822356718,
+      "tag": "0008_lock_email_queue_and_add_ai_usage",
+      "breakpoints": true
     }
   ]
 }

@@ -222,7 +222,9 @@ export default function TimelineGenerator() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  const isPro = subLoading ? true : subscription.tier !== "free"; // Grant access while loading to avoid false redirects
+  const isPro = subscription.tier !== "free";
+  // While the plan is still loading, Pro actions wait; they are never granted.
+  const planPending = subLoading && !isPro;
 
   const [prompt, setPrompt] = useState("");
   const [selectedStyle, setSelectedStyle] = useState("horizontal");
@@ -249,6 +251,7 @@ export default function TimelineGenerator() {
     if (!user) { navigate("/auth"); return; }
 
     const style = STYLES.find(s => s.id === selectedStyle);
+    if (style?.pro && planPending && !autoMode) { toast({ title: "Checking your plan", description: "Please try again in a moment." }); return; }
     if (style?.pro && !isPro && !autoMode) {
       toast({ title: "Pro feature", description: `${style.label} requires Pro.` }); navigate("/pricing"); return;
     }
@@ -293,7 +296,7 @@ export default function TimelineGenerator() {
       toast({ title: "Timeline generated & saved" });
     } catch (e: any) { setError(e.message || "Failed"); }
     finally { setGenerating(false); }
-  }, [prompt, selectedStyle, autoMode, user, navigate, isPro, toast]);
+  }, [prompt, selectedStyle, autoMode, user, navigate, isPro, planPending, toast]);
 
   const downloadAsImage = useCallback(async () => {
     setDownloading(true);
@@ -461,7 +464,7 @@ export default function TimelineGenerator() {
             {/* Actions */}
             <div className="px-4 py-3 bg-muted/20 border-t border-border/30 space-y-2">
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5 flex-1" disabled={downloading} onClick={downloadAsImage}>
+                <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5 flex-1" disabled={downloading || planPending} onClick={downloadAsImage}>
                   {downloading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                   {isPro ? "Download PNG" : "Download with watermark"}
                 </Button>
@@ -543,6 +546,7 @@ export default function TimelineGenerator() {
                 <Button key={s.id} variant="ghost" size="sm"
                   className={cn("h-7 text-[9px] gap-1 px-2", timeline.style === s.id && "bg-accent/10 text-accent")}
                   onClick={() => {
+                    if (s.pro && planPending) { toast({ title: "Checking your plan" }); return; }
                     if (s.pro && !isPro) { toast({ title: "Pro feature" }); navigate("/pricing"); return; }
                     setTimeline({ ...timeline, style: s.id });
                   }}>

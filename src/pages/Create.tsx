@@ -46,6 +46,7 @@ import {
   CARD_COUNT_OPTIONS as DRAFT_CARD_COUNTS,
   LANGUAGE_OPTIONS,
 } from "@/lib/create-draft";
+import { DICTATION_UNSUPPORTED_MESSAGE, startBrowserDictation } from "@/lib/browser-dictation";
 import { trackProductEvent, type GenerationFailureStage } from "@/lib/product-events";
 
 // Types
@@ -195,6 +196,8 @@ export default function Create() {
   const [voiceTranscribing, setVoiceTranscribing] = useState(false);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
+  const stopDictationRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDictationRef.current?.(), []);
   const [genStartTime, setGenStartTime] = useState<number | null>(null);
   const [genElapsed, setGenElapsed] = useState<number | null>(null);
   const [searchParams] = useSearchParams();
@@ -342,6 +345,24 @@ export default function Create() {
 
   // ── Voice recording for the prompt input ──
   const startVoiceRecording = async () => {
+    if (!user) {
+      // Visitors dictate with the browser; the paid service needs an account.
+      setBriefNotice(null);
+      const stop = startBrowserDictation({
+        onText: (text) => setPrompt((prev) => (prev ? prev + " " : "") + text),
+        onEnd: () => {
+          stopDictationRef.current = null;
+          setVoiceRecording(false);
+        },
+      });
+      if (!stop) {
+        setBriefNotice(DICTATION_UNSUPPORTED_MESSAGE);
+        return;
+      }
+      stopDictationRef.current = stop;
+      setVoiceRecording(true);
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream, {
@@ -390,6 +411,7 @@ export default function Create() {
   };
 
   const stopVoiceRecording = () => {
+    stopDictationRef.current?.();
     if (voiceRecorderRef.current && voiceRecorderRef.current.state !== "inactive") {
       voiceRecorderRef.current.stop();
     }

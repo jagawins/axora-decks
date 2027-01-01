@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { invokeSignedIn } from "@/lib/supabase-function-client";
 import { useState, useCallback } from "react";
 import { Search, Lock, Unlock, Image, Loader2, ChevronDown, Wand2, Sparkles } from "lucide-react";
@@ -46,6 +47,8 @@ function ImagePickerSlot({ slot, onUpdate }: ImagePickerSlotProps) {
       });
       if (!error && data?.results) {
         setResults(data.results);
+      } else if (error) {
+        toast.error(error.message);
       }
     } catch (e) {
       console.error("image-search error", e);
@@ -69,6 +72,8 @@ function ImagePickerSlot({ slot, onUpdate }: ImagePickerSlotProps) {
       });
       if (!error && data?.url) {
         setResults([{ thumbUrl: data.thumbUrl || data.url, url: data.url, credit: data.credit }]);
+      } else if (error) {
+        toast.error(error.message);
       }
     } catch (e) {
       console.error("image-generate error", e);

@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPaidUser } from "../_shared/paid-plan.ts";
+import { reserve } from "../_shared/ai-allowance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,6 +138,27 @@ serve(async (req) => {
       );
     }
 
+    // Row-level rules decide which projects this user may add images to.
+    const userToken = authHeader.replace("Bearer ", "");
+    if (projectId) {
+      const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: `Bearer ${userToken}` } },
+        auth: { persistSession: false },
+      });
+      const { data: ownProject } = await asUser
+        .from("projects")
+        .select("id")
+        .eq("id", projectId)
+        .eq("user_id", _authUser.id)
+        .maybeSingle();
+      if (!ownProject) {
+        return new Response(
+          JSON.stringify({ error: "Project not found" }),
+          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     if (mode === "none") {
       // Return placeholder images
       const resolved: ResolvedImage[] = images.map((img) => ({
@@ -166,6 +189,7 @@ serve(async (req) => {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     const resolved: ResolvedImage[] = [];
+    let paid: boolean | null = null;
 
     for (const img of images) {
       const cacheKey = img.query.toLowerCase().trim();
@@ -195,6 +219,7 @@ serve(async (req) => {
       }
 
       let result: { src: string; credit: string } | null = null;
+      let usedAI = false;
 
       if (mode === "stock" || mode === "hybrid") {
         if (PEXELS_API_KEY) {
@@ -203,16 +228,26 @@ serve(async (req) => {
       }
 
       if (!result && (mode === "ai" || mode === "hybrid")) {
-        if (LOVABLE_API_KEY) {
+        // Same daily AI image allowance as the image tools.
+        paid ??= await isPaidUser(supabase, _authUser, userToken);
+        const allowance = paid ? null : await reserve(supabase, _authUser.id, "image");
+        if (LOVABLE_API_KEY && (!allowance || allowance.allowed)) {
           result = await generateAIImage(img.query, LOVABLE_API_KEY);
+          usedAI = !!result;
+          if (!result) await allowance?.release();
+        }
+        // Allowance used up: a stock photo is better than a placeholder.
+        if (!result && mode === "ai" && PEXELS_API_KEY) {
+          result = await searchPexels(img.query, PEXELS_API_KEY);
         }
       }
+      const resultProvider = mode === "ai" && usedAI ? "ai" : "pexels";
 
       if (result) {
         // Cache the result
         await supabase.from("image_cache").upsert({
           query: cacheKey,
-          provider: mode === "ai" ? "ai" : "pexels",
+          provider: resultProvider,
           src: result.src,
           alt: img.alt,
           credit: result.credit,
@@ -224,7 +259,7 @@ serve(async (req) => {
           src: result.src,
           alt: img.alt,
           query: img.query,
-          provider: mode === "ai" ? "ai" : "pexels",
+          provider: resultProvider,
           credit: result.credit,
           caption: img.caption,
           aspect: img.aspect || "16:9",

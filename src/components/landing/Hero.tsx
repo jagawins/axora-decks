@@ -16,6 +16,7 @@ import {
 } from "@/lib/create-draft";
 import { trackProductEvent } from "@/lib/product-events";
 import { trackABEvent } from "@/lib/ab-testing";
+import { DICTATION_UNSUPPORTED_MESSAGE, startBrowserDictation } from "@/lib/browser-dictation";
 
 /** Starters fill the brief field with a real, editable starting point. */
 const STARTERS: { id: string; label: string; text: string }[] = [
@@ -52,8 +53,32 @@ const Hero = () => {
   const [voiceTranscribing, setVoiceTranscribing] = useState(false);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
+  const stopDictationRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDictationRef.current?.(), []);
 
   const startVoiceRecording = async () => {
+    if (!user) {
+      // Visitors dictate with the browser; the paid service needs an account.
+      setError(null);
+      const stop = startBrowserDictation({
+        onText: (text) => {
+          noteStart();
+          setBrief((prev) => (prev ? prev + " " : "") + text);
+        },
+        onEnd: () => {
+          stopDictationRef.current = null;
+          setVoiceRecording(false);
+        },
+      });
+      if (!stop) {
+        setError(DICTATION_UNSUPPORTED_MESSAGE);
+        return;
+      }
+      trackProductEvent("brief_started", { source: "home_hero_voice" });
+      stopDictationRef.current = stop;
+      setVoiceRecording(true);
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream, {
@@ -96,6 +121,7 @@ const Hero = () => {
   };
 
   const stopVoiceRecording = () => {
+    stopDictationRef.current?.();
     if (voiceRecorderRef.current && voiceRecorderRef.current.state !== "inactive") {
       voiceRecorderRef.current.stop();
     }

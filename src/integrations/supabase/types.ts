@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          kind: string
+          period: string
+          updated_at: string
+          used: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          period: string
+          updated_at?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          period?: string
+          updated_at?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string | null
@@ -973,6 +998,19 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      release_ai_usage: {
+        Args: { _kind: string; _period: string; _user_id: string }
+        Returns: undefined
+      }
+      reserve_ai_usage: {
+        Args: {
+          _kind: string
+          _limit: number
+          _period: string
+          _user_id: string
+        }
+        Returns: boolean
       }
     }
     Enums: {

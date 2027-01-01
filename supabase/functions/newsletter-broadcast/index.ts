@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import sanitizeHtml from "npm:sanitize-html@2.17.0";
+import { z } from "npm:zod@3";
+import { isProvenAdmin } from "../_shared/email-proof.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,11 +13,31 @@ const corsHeaders = {
  * Newsletter Broadcast
  * 
  * Sends an email to all active subscribers.
- * Requires authenticated user (admin check via allowed emails).
+ * Requires an admin whose email address is proven, not just claimed.
  * Uses Resend API for delivery.
  */
 
-const ADMIN_EMAILS = ["jag@axiva.ai", "jag@verityaxis.com"];
+const BodySchema = z.object({
+  subject: z.string().trim().max(200).optional(),
+  bodyHtml: z.string().max(200_000).optional(),
+  preview: z.boolean().optional(),
+  action: z.literal("list").optional(),
+});
+
+/** Keep normal email formatting; drop scripts, forms, frames and event handlers. */
+const cleanHtml = (html: string) =>
+  sanitizeHtml(html, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "center"],
+    allowedAttributes: {
+      "*": ["style", "align", "width", "height", "bgcolor", "valign"],
+      a: ["href", "target", "rel"],
+      img: ["src", "alt", "width", "height"],
+      table: ["cellpadding", "cellspacing", "border", "role"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan"],
+    },
+    allowedSchemes: ["https", "http", "mailto"],
+  });
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,14 +68,20 @@ serve(async (req) => {
 
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user?.email || !ADMIN_EMAILS.includes(user.email)) {
+    if (authError || !user || !isProvenAdmin(user, token)) {
       return new Response(JSON.stringify({ error: "Forbidden — admin only" }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const body = await req.json();
-    const { subject, bodyHtml, preview, action } = body;
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Invalid request", fields: parsed.error.flatten().fieldErrors }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { subject, preview, action } = parsed.data;
+    const bodyHtml = parsed.data.bodyHtml ? cleanHtml(parsed.data.bodyHtml) : "";
 
     // List past broadcasts (admin only — auth already checked above)
     if (action === "list") {

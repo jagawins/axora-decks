@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { hasProOverride } from "../_shared/email-proof.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,9 +44,8 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
-    // Admin override — founder always gets Pro
-    const ADMIN_EMAILS = ["jag@axiva.ai", "jag@verityaxis.com", "jagawins@gmail.com"];
-    if (ADMIN_EMAILS.includes(user.email)) {
+    // Admin override — founder always gets Pro, once the email is proven
+    if (hasProOverride(user, token)) {
       logStep("Admin override — granting Pro tier", { email: user.email });
       return new Response(JSON.stringify({
         subscribed: true,

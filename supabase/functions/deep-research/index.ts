@@ -162,10 +162,11 @@ Provide a comprehensive research brief with findings, data points, and any confl
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
         max_tokens: 4096,
-        system: systemPrompt,
+        system: `${systemPrompt}\n\nAlways answer by calling the deliver_research_brief tool exactly once. Never answer in plain text.`,
         messages: [{ role: "user", content: userPrompt }],
         tools: [toolSchema],
-        tool_choice: { type: "tool", name: "deliver_research_brief" },
+        // This model rejects a forced tool choice, so the system prompt requires the tool.
+        tool_choice: { type: "auto" },
       }),
     });
 

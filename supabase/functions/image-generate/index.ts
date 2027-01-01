@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPaidUser } from "../_shared/paid-plan.ts";
+import { reserve } from "../_shared/ai-allowance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,7 +46,19 @@ serve(async (req) => {
       );
     }
 
-    const isPro = quality === "pro";
+    // The plan decides, not the request: free accounts get the standard model
+    // within their daily allowance even when they ask for Pro.
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const paid = await isPaidUser(admin, _authUser, authHeader.replace("Bearer ", ""));
+    const allowance = paid ? null : await reserve(admin, _authUser.id, "image");
+    if (allowance && !allowance.allowed) {
+      return new Response(
+        JSON.stringify({ error: "You have used today's free AI image. Upgrade to Pro for more, or try a stock photo." }),
+        { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const isPro = paid && quality === "pro";
     const model = isPro
       ? "google/gemini-3-pro-image"
       : "google/gemini-2.5-flash-image";
@@ -79,6 +93,7 @@ serve(async (req) => {
     if (!res.ok) {
       const err = await res.text();
       console.error("AI image generation error:", res.status, err);
+      await allowance?.release();
 
       if (res.status === 429) {
         return new Response(

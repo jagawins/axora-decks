@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback,
 import { useAuth } from '@/contexts/AuthContext';
 import { SubscriptionTier, SubscriptionStatus } from '@/lib/subscription';
 import { invokeFunction } from '@/lib/supabase-function-client';
+import { toast } from 'sonner';
 
 interface SubscriptionContextType {
   subscription: SubscriptionStatus;
@@ -17,6 +18,11 @@ const defaultSubscription: SubscriptionStatus = {
   tier: 'free',
   productId: null,
   subscriptionEnd: null,
+};
+
+/** Billing refuses accounts whose email is not proven: say what to do next. */
+const explainBillingRefusal = (response: { status: number; error: string | null }) => {
+  if (response.status === 403 && response.error) toast.error(response.error, { duration: 12000 });
 };
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
@@ -38,7 +44,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
   const [subscription, setSubscription] = useState<SubscriptionStatus>(defaultSubscription);
   const [loading, setLoading] = useState(false);
 
-  // Admin override: jagawins@gmail.com → Pro (build-trigger-v2)
+  // The plan always comes from the server; never grant a tier from an email here.
   // Deduplication: prevent multiple simultaneous calls
   const checkInFlightRef = useRef(false);
   const lastCheckRef = useRef(0);
@@ -70,33 +76,12 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
 
       if (response.error) {
         console.error('[SUBSCRIPTION] Error:', response.error, 'Status:', response.status);
-        // Admin override even on error
-        const ADMIN_EMAILS_ERR = ["jag@axiva.ai", "jag@verityaxis.com", "jagawins@gmail.com"];
-        if (user?.email && ADMIN_EMAILS_ERR.includes(user.email)) {
-          console.log('[SUBSCRIPTION] Admin override on error for', user.email);
-          setSubscription({ subscribed: true, tier: 'pro', productId: 'admin_override', subscriptionEnd: null });
-          return;
-        }
         setSubscription(defaultSubscription);
         return;
       }
 
       const data = response.data;
       console.log('[SUBSCRIPTION] Response:', JSON.stringify(data));
-
-      // Client-side admin override — safety net if edge function isn't deployed
-      const ADMIN_EMAILS = ["jag@axiva.ai", "jag@verityaxis.com", "jagawins@gmail.com"];
-      const isAdmin = user?.email && ADMIN_EMAILS.includes(user.email);
-      if (isAdmin && data?.tier === 'free') {
-        console.log('[SUBSCRIPTION] Admin override — granting Pro tier for', user.email);
-        setSubscription({
-          subscribed: true,
-          tier: 'pro',
-          productId: 'admin_override',
-          subscriptionEnd: null,
-        });
-        return;
-      }
 
       setSubscription({
         subscribed: data?.subscribed || false,
@@ -106,13 +91,6 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
       });
     } catch (error) {
       console.error('[SUBSCRIPTION] Catch error:', error);
-      // Admin override even on exception
-      const ADMIN_EMAILS_CATCH = ["jag@axiva.ai", "jag@verityaxis.com", "jagawins@gmail.com"];
-      if (user?.email && ADMIN_EMAILS_CATCH.includes(user.email)) {
-        console.log('[SUBSCRIPTION] Admin override on catch for', user.email);
-        setSubscription({ subscribed: true, tier: 'pro', productId: 'admin_override', subscriptionEnd: null });
-        return;
-      }
       setSubscription(defaultSubscription);
     } finally {
       setLoading(false);
@@ -133,6 +111,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
 
       if (response.error) {
         console.error('Error creating checkout:', response.error);
+        explainBillingRefusal(response);
         return null;
       }
 
@@ -156,6 +135,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
 
       if (response.error) {
         console.error('Error opening customer portal:', response.error);
+        explainBillingRefusal(response);
         return null;
       }
 
@@ -179,6 +159,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
 
       if (response.error || !response.data?.success) {
         console.error('Error canceling subscription:', response.error || response.data?.error);
+        explainBillingRefusal(response);
         return false;
       }
 

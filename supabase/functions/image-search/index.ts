@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPaidUser } from "../_shared/paid-plan.ts";
+import { reserve } from "../_shared/ai-allowance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,7 +77,7 @@ async function searchGifs(q: string): Promise<ImageResult[]> {
   }).filter((r: ImageResult) => r.thumbUrl && r.url);
 }
 
-async function generateAIImages(q: string, lovableKey: string): Promise<ImageResult[]> {
+async function generateAIImages(q: string, lovableKey: string): Promise<ImageResult[] | null> {
   // Generate a single AI image
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
@@ -95,7 +97,7 @@ async function generateAIImages(q: string, lovableKey: string): Promise<ImageRes
     }),
   });
 
-  if (!res.ok) return [];
+  if (!res.ok) return null; // the AI service refused: nothing was generated
   const data = await res.json();
   const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
   if (!imageUrl) return [];
@@ -152,7 +154,18 @@ serve(async (req) => {
       results = await searchGifs(q.trim());
     } else if (source === "ai") {
       if (LOVABLE_API_KEY) {
-        results = await generateAIImages(q.trim(), LOVABLE_API_KEY);
+        const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+        const paid = await isPaidUser(admin, _authUser, authHeader.replace("Bearer ", ""));
+        const allowance = paid ? null : await reserve(admin, _authUser.id, "image");
+        if (allowance && !allowance.allowed) {
+          return new Response(
+            JSON.stringify({ error: "You have used today's free AI image. Upgrade to Pro for more, or try a stock photo." }),
+            { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const generated = await generateAIImages(q.trim(), LOVABLE_API_KEY);
+        if (!generated) await allowance?.release();
+        results = generated ?? [];
       }
     }
 

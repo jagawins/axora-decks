@@ -4,10 +4,11 @@
  * Receives audio blob from the browser, sends to OpenAI's
  * transcription API, returns text. Keeps API key server-side.
  *
- * Pro tier feature — free users use browser Web Speech API.
+ * Signed-in users only — visitors use the browser Web Speech API.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,6 +25,17 @@ serve(async (req) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Paid service: a real signed-in user is required. The public key is not one.
+  const token = req.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const authClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+  const { data: userData } = token ? await authClient.auth.getUser(token) : { data: null };
+  if (!userData?.user) {
+    return new Response(JSON.stringify({ error: "Please sign in to use voice transcription." }), {
+      status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

@@ -118,7 +118,9 @@ export default function DataVisualsGenerator() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  const isPro = subLoading ? true : subscription.tier !== "free";
+  const isPro = subscription.tier !== "free";
+  // While the plan is still loading, downloads wait; Pro is never assumed.
+  const planPending = subLoading && !isPro;
 
   const [prompt, setPrompt] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -453,7 +455,7 @@ export default function DataVisualsGenerator() {
                       variant="outline"
                       size="sm"
                       className="h-8 text-xs gap-1.5 flex-1"
-                      disabled={downloading === i}
+                      disabled={downloading === i || planPending}
                       onClick={() => downloadAsImage(i)}
                     >
                       {downloading === i ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}

@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPaidUser } from "../_shared/paid-plan.ts";
+import { reserve } from "../_shared/ai-allowance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -2011,12 +2013,13 @@ async function callAI(
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
         max_tokens: 8192,
-        system: systemPrompt,
+        system: `${systemPrompt}\n\nAlways answer by calling the create_blocks tool exactly once. Never answer in plain text.`,
         messages: [
           { role: "user", content: userPrompt },
         ],
         tools: [toolSchema],
-        tool_choice: { type: "tool", name: "create_blocks" },
+        // This model rejects a forced tool choice, so the system prompt requires the tool.
+        tool_choice: { type: "auto" },
       }),
     });
 
@@ -2026,7 +2029,10 @@ async function callAI(
   }
 }
 
-serve(async (req) => {
+/** Set once a free user's generation is counted, so a failure can be refunded. */
+type Usage = { release?: () => Promise<void> };
+
+async function handleRequest(req: Request, usage: Usage): Promise<Response> {
   const requestId = crypto.randomUUID();
 
   if (req.method === "OPTIONS") {
@@ -2071,6 +2077,20 @@ serve(async (req) => {
         JSON.stringify({ error: "AI service not configured", requestId }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Free plan: 10 generations a month, counted here and not in the browser.
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    if (!(await isPaidUser(admin, _authUser, authHeader.replace("Bearer ", "")))) {
+      const attempt = await reserve(admin, _authUser.id, "deck_attempt");
+      const deck = attempt.allowed ? await reserve(admin, _authUser.id, "deck") : null;
+      if (!deck?.allowed) {
+        return new Response(
+          JSON.stringify({ error: "You have used this month's free deck generations. Upgrade to Pro for unlimited decks. Already on Pro? Sign in with Google, Apple or an email link.", requestId }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      usage.release = deck.release;
     }
 
     const generationStart = Date.now();
@@ -2145,7 +2165,8 @@ ${targetSlideCount ? `\nSLIDE COUNT: Generate content for exactly ${targetSlideC
     const response1 = result1.response!;
     if (!response1.ok) {
       const status = response1.status;
-      console.error(`[${requestId}] AI gateway error: ${status}`);
+      const reason = (await response1.text()).slice(0, 300);
+      console.error(`[${requestId}] AI gateway error: ${status} ${reason}`);
 
       if (status === 429) {
         return new Response(
@@ -2307,4 +2328,11 @@ ${targetSlideCount ? `\nSLIDE COUNT: Generate content for exactly ${targetSlideC
       { status: error instanceof SyntaxError ? 400 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
+}
+
+serve(async (req) => {
+  const usage: Usage = {};
+  const response = await handleRequest(req, usage);
+  if (!response.ok) await usage.release?.();
+  return response;
 });

@@ -403,7 +403,7 @@ ${block!.type === "image" ? '{ "src": "url", "alt": "description", "caption": "c
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
         max_tokens: 4096,
-        system: systemPrompt,
+        system: `${systemPrompt}\n\nAlways answer by calling the update_block tool exactly once. Never answer in plain text.`,
         messages: [
           { role: "user", content: userPrompt },
         ],
@@ -423,7 +423,8 @@ ${block!.type === "image" ? '{ "src": "url", "alt": "description", "caption": "c
             required: ["type", "content"]
           },
         }],
-        tool_choice: { type: "tool", name: "update_block" },
+        // This model rejects a forced tool choice, so the system prompt requires the tool.
+        tool_choice: { type: "auto" },
       }),
     });
 

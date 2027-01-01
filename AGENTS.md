@@ -4,3 +4,6 @@
 - The public help chat bubble calls the `help-chat` function (no sign-in), which holds the prompt and key server-side with input caps and a per-IP rate limit — never call AI providers from the browser.
 - The Claude/MCP sign-in is hand-written OAuth: `oauth-authorize` redirects to the in-app `/oauth/authorize` approval page, and all redirect-URI, PKCE and code rules live in `supabase/functions/_shared/oauth-code.ts` (tested in src/test) — never loosen the redirect allow-list or add a fallback for `OAUTH_SECRET`.
 - Load remote font stylesheets non-blockingly in index.html, never through src/index.css @import; homepage Inter uses font-display optional to avoid a late headline repaint.
+- Any server code that trusts an account's email (Stripe customer lookup, admin allow-list, Pro override) must first call `hasProvenEmail`/`isProvenAdmin` from `supabase/functions/_shared/email-proof.ts` — auto-confirmed sign-ups can claim any address, and `email_confirmed_at` does not prove ownership.
+- Free-plan AI limits are enforced in edge functions through `_shared/ai-allowance.ts` and `_shared/paid-plan.ts` (server-only `ai_usage` table); browser counters are display only.
+- The current Claude Sonnet model rejects forced `tool_choice`; use `auto` and require the tool in the system prompt.
