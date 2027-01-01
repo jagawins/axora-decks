@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Mic, MicOff, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -175,21 +176,42 @@ const Hero = () => {
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
           {/* ── Left column: the promise and the brief ── */}
           <div className="max-w-xl">
-            <p className="mb-5 inline-flex items-center gap-2 border-l-2 border-accent pl-3 text-[13px] font-medium uppercase tracking-[0.16em] text-accent">
+            <motion.p
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-5 inline-flex items-center gap-2 border-l-2 border-accent pl-3 text-[13px] font-medium uppercase tracking-[0.16em] text-accent"
+            >
               Voice-Powered AI Presentations
-            </p>
+            </motion.p>
 
-            <h1 className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
+            >
               Speak it. Build it.
               <br />
               <span className="text-accent">Present it.</span>
-            </h1>
+            </motion.h1>
 
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.25 }}
+              className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
+            >
               Describe your deck in one sentence or speak it aloud. AI builds the slides. Add live polls, word clouds, and Q&A for your audience. Record meetings and turn them into decks. Under 15 seconds.
-            </p>
+            </motion.p>
 
-            <form onSubmit={handleSubmit} className="mt-8">
+            <motion.form
+              onSubmit={handleSubmit}
+              className="mt-8"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
               <label
                 htmlFor="hero-brief"
                 className="block text-sm font-medium text-foreground"
@@ -313,13 +335,18 @@ const Hero = () => {
                   </button>
                 ))}
               </div>
-            </form>
+            </motion.form>
           </div>
 
           {/* ── Right column: real, inspectable product proof ── */}
-          <div className="lg:pt-2">
+          <motion.div
+            className="lg:pt-2"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
+          >
             <SampleDeckExplorer compact showDeckTabs={false} initialSlide={2} />
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -4,9 +4,11 @@
  * Like Gamma's template grid that makes you want to click.
  */
 
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { motion, useInView } from "framer-motion";
 
 const SAMPLE_TEMPLATES = [
   { title: "Board Update", category: "Strategy", gradient: "from-slate-700 to-blue-900", text: "text-blue-100" },
@@ -20,10 +22,18 @@ const SAMPLE_TEMPLATES = [
 ];
 
 export default function TemplateSampler() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
   return (
-    <section className="px-4 py-16 sm:py-20 border-t border-border/30">
+    <section className="px-4 py-16 sm:py-20 border-t border-border/30" ref={ref}>
       <div className="container-wide">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <motion.div
+          className="mb-10 flex flex-wrap items-end justify-between gap-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5 }}
+        >
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               98 templates, all AI-customizable
@@ -37,14 +47,19 @@ export default function TemplateSampler() {
               Browse all <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
-          {SAMPLE_TEMPLATES.map((t) => (
-            <Link
+          {SAMPLE_TEMPLATES.map((t, i) => (
+            <motion.div
               key={t.title}
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ duration: 0.4, delay: 0.1 + i * 0.08 }}
+            >
+            <Link
               to="/templates"
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl transition-all hover:scale-[1.03] hover:shadow-xl"
+              className="group relative aspect-[4/3] overflow-hidden rounded-xl transition-all hover:scale-[1.03] hover:shadow-xl block"
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${t.gradient} flex flex-col justify-end p-4`}
@@ -57,6 +72,7 @@ export default function TemplateSampler() {
                 </h3>
               </div>
             </Link>
+            </motion.div>
           ))}
         </div>
       </div>

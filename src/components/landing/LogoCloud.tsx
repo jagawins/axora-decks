@@ -4,6 +4,8 @@
  * (we don't have permission for those yet).
  */
 
+import { motion } from "framer-motion";
+
 const LOGOS = [
   { name: "Claude", svg: (
     <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5"><path d="M16.1 11.2c.2-.6.3-1.2.3-1.9 0-3.3-2.7-6-6-6s-6 2.7-6 6c0 1.8.8 3.4 2 4.5L4 19.3c-.2.5.2 1 .7 1h5.6c.4 0 .7-.2.8-.5l1.3-3.5c.5.1 1 .2 1.6.2 3.3 0 6-2.7 6-6 0-1.3-.4-2.5-1.1-3.5l-2.8 4.2z"/></svg>
@@ -30,14 +32,17 @@ export default function LogoCloud() {
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground/60">
             Powered by
           </p>
-          {LOGOS.map((logo) => (
-            <div
+          {LOGOS.map((logo, i) => (
+            <motion.div
               key={logo.name}
               className="flex items-center gap-2 text-muted-foreground/40 transition-colors hover:text-muted-foreground/70"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.6 + i * 0.1 }}
             >
               {logo.svg}
               <span className="text-sm font-medium">{logo.name}</span>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

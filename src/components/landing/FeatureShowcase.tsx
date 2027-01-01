@@ -4,7 +4,9 @@
  * Bottom: scrollable row of secondary capabilities.
  */
 
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { motion, useInView } from "framer-motion";
 import {
   Mic, Sparkles, BarChart3, FileText, Presentation,
   Zap, ArrowRight, Cloud, MessageSquare, Layers,
@@ -117,25 +119,38 @@ const SECONDARY_FEATURES: Feature[] = [
 ];
 
 export default function FeatureShowcase() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sectionRef, { once: true, margin: "-80px" });
+
   return (
-    <section className="px-4 py-16 sm:py-20">
+    <section className="px-4 py-16 sm:py-20" ref={sectionRef}>
       <div className="container-wide">
-        <div className="mb-10 max-w-xl">
+        <motion.div
+          className="mb-10 max-w-xl"
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5 }}
+        >
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Everything between the idea and the room
           </h2>
           <p className="mt-3 text-muted-foreground">
             Create, engage your audience, capture meetings, and follow up. One tool.
           </p>
-        </div>
+        </motion.div>
 
         {/* Primary features — 3 large cards */}
         <div className="grid gap-4 sm:grid-cols-3">
-          {PRIMARY_FEATURES.map((f) => (
-            <Link
+          {PRIMARY_FEATURES.map((f, i) => (
+            <motion.div
               key={f.title}
+              initial={{ opacity: 0, y: 30 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.1 + i * 0.15 }}
+            >
+            <Link
               to={f.href}
-              className="group relative flex flex-col rounded-2xl border border-border/50 bg-card p-6 transition-all hover:border-border hover:shadow-lg hover:shadow-black/5 hover:-translate-y-0.5"
+              className="group relative flex flex-col rounded-2xl border border-border/50 bg-card p-6 transition-all hover:border-border hover:shadow-lg hover:shadow-black/5 hover:-translate-y-0.5 h-full"
             >
               <div className="mb-4 h-1 w-10 rounded-full" style={{ backgroundColor: f.color }} />
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: `${f.color}15` }}>
@@ -154,14 +169,20 @@ export default function FeatureShowcase() {
                 </span>
               </div>
             </Link>
+            </motion.div>
           ))}
         </div>
 
         {/* Secondary features — compact horizontal row */}
         <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-9">
-          {SECONDARY_FEATURES.map((f) => (
-            <Link
+          {SECONDARY_FEATURES.map((f, i) => (
+            <motion.div
               key={f.title}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={inView ? { opacity: 1, scale: 1 } : {}}
+              transition={{ duration: 0.3, delay: 0.5 + i * 0.05 }}
+            >
+            <Link
               to={f.href}
               className="group flex flex-col items-center rounded-xl border border-border/30 bg-card/50 p-3 text-center transition-all hover:border-border/60 hover:bg-card hover:shadow-md hover:-translate-y-0.5"
             >
@@ -177,6 +198,7 @@ export default function FeatureShowcase() {
               )}
               <p className="mt-1 text-[10px] leading-snug text-muted-foreground/70 line-clamp-2">{f.desc}</p>
             </Link>
+            </motion.div>
           ))}
         </div>
       </div>
