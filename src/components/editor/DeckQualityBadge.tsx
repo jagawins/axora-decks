@@ -10,6 +10,7 @@ import {
   CheckCircle2, AlertTriangle, Info, ChevronDown, Sparkles, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { QuotaRing } from "@/components/micro/QuotaRing";
 import {
   checkDeckQuality,
   getQualityLabel,
@@ -76,12 +77,13 @@ export function DeckQualityBadge({ blocks }: DeckQualityBadgeProps) {
                 <span className="text-sm font-semibold">Deck Quality</span>
               </div>
               <div className="flex items-center gap-3">
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white"
-                  style={{ backgroundColor: color }}
-                >
-                  {report.score}
-                </div>
+                <QuotaRing
+                  value={report.score}
+                  label=""
+                  size={36}
+                  strokeWidth={3}
+                  color={color}
+                />
                 <button
                   onClick={() => setExpanded(false)}
                   className="rounded p-1 text-muted-foreground hover:text-foreground"

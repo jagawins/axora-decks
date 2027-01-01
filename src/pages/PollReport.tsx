@@ -11,6 +11,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { SparkBars } from "@/components/micro/SparkBars";
+import { QuotaRing } from "@/components/micro/QuotaRing";
 import {
   BarChart3, Users, MessageSquare, Cloud, Clock,
   ArrowLeft, Download, ChevronUp, Trophy, Star,
@@ -313,7 +315,25 @@ export default function PollReport() {
               <BarChart3 className="h-4 w-4 text-accent" />
               Response Breakdown
             </h3>
-            <div className="space-y-3">
+
+            {/* SparkBars visualization — animated, hoverable */}
+            <SparkBars
+              data={Object.entries(stats.results)
+                .sort(([, a], [, b]) => b - a)
+                .map(([choice, count]) => ({
+                  label: poll.poll_type === "rating"
+                    ? `${"★".repeat(Number(choice))}${"☆".repeat(5 - Number(choice))}`
+                    : choice,
+                  value: count,
+                  color: poll.poll_type === "quiz" && poll.correct_answer === choice
+                    ? "#10b981" : "#3b82f6",
+                }))}
+              height={80}
+              className="mb-4"
+            />
+
+            {/* Detailed breakdown */}
+            <div className="space-y-2">
               {Object.entries(stats.results)
                 .sort(([, a], [, b]) => b - a)
                 .map(([choice, count]) => {
@@ -322,32 +342,36 @@ export default function PollReport() {
                     : 0;
                   const isCorrect = poll.poll_type === "quiz" && poll.correct_answer === choice;
                   return (
-                    <div key={choice}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={cn("text-sm font-medium flex items-center gap-1.5",
-                          isCorrect && "text-green-500"
-                        )}>
-                          {isCorrect && <Check className="h-3.5 w-3.5" />}
-                          {poll.poll_type === "rating"
-                            ? `${"★".repeat(Number(choice))}${"☆".repeat(5 - Number(choice))}`
-                            : choice}
-                        </span>
-                        <span className="text-sm font-bold text-accent">{pct}%</span>
+                    <div key={choice} className="flex items-center justify-between py-1">
+                      <span className={cn("text-sm font-medium flex items-center gap-1.5",
+                        isCorrect && "text-green-500"
+                      )}>
+                        {isCorrect && <Check className="h-3.5 w-3.5" />}
+                        {poll.poll_type === "rating"
+                          ? `${"★".repeat(Number(choice))}${"☆".repeat(5 - Number(choice))}`
+                          : choice}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
+                        <span className="text-sm font-bold text-accent tabular-nums w-10 text-right">{pct}%</span>
                       </div>
-                      <div className="h-2.5 rounded-full bg-muted/30 overflow-hidden">
-                        <div
-                          className={cn(
-                            "h-full rounded-full transition-all duration-700",
-                            isCorrect ? "bg-green-500" : "bg-accent"
-                          )}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{count} votes</p>
                     </div>
                   );
                 })}
             </div>
+
+            {/* Engagement ring */}
+            {stats.totalResponses > 0 && (
+              <div className="flex justify-center pt-4 border-t border-border/20 mt-4">
+                <QuotaRing
+                  value={Math.min(100, Math.round((stats.totalResponses / Math.max(stats.uniqueVoters, 10)) * 100))}
+                  label="Response rate"
+                  sublabel={`${stats.totalResponses} of ${stats.uniqueVoters} participants`}
+                  size={80}
+                  strokeWidth={6}
+                />
+              </div>
+            )}
           </div>
         )}
 

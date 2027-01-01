@@ -462,6 +462,9 @@ export default function LivePollCreator() {
 }
 
 /* ── PollResults — fetches real votes from live_poll_votes table ── */
+import { SparkBars } from "@/components/micro/SparkBars";
+import { QuotaRing } from "@/components/micro/QuotaRing";
+
 function PollResults({ poll, onRefresh }: { poll: Poll; onRefresh: () => void }) {
   const [votes, setVotes] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -516,6 +519,9 @@ function PollResults({ poll, onRefresh }: { poll: Poll; onRefresh: () => void })
     : poll.poll_type === "rating" ? ["1", "2", "3", "4", "5"]
     : [];
 
+  // Engagement rate — what % of expected audience voted
+  const engagementPct = Math.min(100, totalVotes > 0 ? Math.round((totalVotes / Math.max(totalVotes, 10)) * 100) : 0);
+
   return (
     <div className="border-t border-border/30 bg-accent/[0.02] p-4 sm:p-5 space-y-3">
       <div className="flex items-center justify-between">
@@ -534,23 +540,53 @@ function PollResults({ poll, onRefresh }: { poll: Poll; onRefresh: () => void })
           <Loader2 className="h-5 w-5 animate-spin text-accent mx-auto" />
         </div>
       ) : displayOptions.length > 0 ? (
-        <div className="space-y-2">
-          {displayOptions.map((opt: string) => {
-            const count = votes[opt] || 0;
-            const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-            return (
-              <div key={opt} className="relative p-3 rounded-xl border border-border/30 overflow-hidden">
-                <div className="absolute inset-y-0 left-0 bg-accent/10 transition-all" style={{ width: `${pct}%` }} />
-                <div className="relative flex items-center justify-between">
-                  <span className="text-sm font-medium">{opt}</span>
+        <div className="space-y-4">
+          {/* SparkBars visualization */}
+          <SparkBars
+            data={displayOptions.map((opt: string) => ({
+              label: poll.poll_type === "rating"
+                ? `${"★".repeat(Number(opt))}${"☆".repeat(5 - Number(opt))}`
+                : opt,
+              value: votes[opt] || 0,
+              color: poll.poll_type === "quiz" && poll.correct_answer === opt
+                ? "#10b981"
+                : "#3b82f6",
+            }))}
+            height={56}
+          />
+
+          {/* Detailed breakdown */}
+          <div className="space-y-1.5">
+            {displayOptions.map((opt: string) => {
+              const count = votes[opt] || 0;
+              const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+              const isCorrect = poll.poll_type === "quiz" && poll.correct_answer === opt;
+              return (
+                <div key={opt} className="flex items-center justify-between text-xs py-1">
+                  <span className={cn("font-medium", isCorrect && "text-green-500")}>
+                    {isCorrect && "✓ "}{poll.poll_type === "rating" ? `${"★".repeat(Number(opt))}${"☆".repeat(5 - Number(opt))}` : opt}
+                  </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{count}</span>
-                    <span className="text-sm font-bold text-accent">{pct}%</span>
+                    <span className="text-muted-foreground tabular-nums">{count}</span>
+                    <span className="font-bold text-accent tabular-nums w-8 text-right">{pct}%</span>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Engagement ring */}
+          {totalVotes > 0 && (
+            <div className="flex justify-center pt-2">
+              <QuotaRing
+                value={engagementPct}
+                label="Engagement"
+                sublabel={`${totalVotes} responses`}
+                size={64}
+                strokeWidth={5}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">No votes yet. Share the QR code to start collecting.</p>

@@ -13,6 +13,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { SparkBars } from "@/components/micro/SparkBars";
 import { supabase } from "@/integrations/supabase/client";
 import {
   BarChart3, MessageSquare, Cloud, ClipboardCheck,
@@ -188,11 +189,24 @@ export function AudiencePollBlock({ payload }: { payload: AudiencePollPayload; c
         )}
 
         {voted && (
-          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground pt-2">
-            <Users className="h-3.5 w-3.5" />
-            <span>{totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
-            <span className="text-border">·</span>
-            <span className="flex items-center gap-1"><RefreshCw className="h-3 w-3" /> Results update live</span>
+          <div className="space-y-3 pt-2">
+            {/* SparkBars — animated results visualization */}
+            {pollType === "multiple-choice" && options.length > 0 && (
+              <SparkBars
+                data={options.map(opt => ({
+                  label: opt,
+                  value: results[opt] || 0,
+                  color: voted === opt ? "#3b82f6" : "#3b82f680",
+                }))}
+                height={40}
+              />
+            )}
+            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Users className="h-3.5 w-3.5" />
+              <span>{totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
+              <span className="text-border">·</span>
+              <span className="flex items-center gap-1"><RefreshCw className="h-3 w-3" /> Results update live</span>
+            </div>
           </div>
         )}
       </div>
