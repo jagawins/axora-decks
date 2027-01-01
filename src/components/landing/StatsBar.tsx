@@ -48,21 +48,21 @@ export default function StatsBar() {
   const inView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
-    <section className="border-y border-border/30 bg-muted/20 px-4 py-8" ref={ref}>
+    <section className="px-4 py-10" ref={ref}>
       <div className="container-wide">
-        <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {STATS.map((s, i) => (
             <motion.div
               key={s.label}
-              className="text-center flex-1 min-w-[100px]"
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="flex items-center gap-2.5 rounded-full border border-white/[0.06] bg-white/[0.025] backdrop-blur-md px-5 py-2.5"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={inView ? { opacity: 1, scale: 1 } : {}}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
             >
-              <p className="text-2xl font-bold tracking-tight text-accent sm:text-3xl">
+              <span className="text-lg font-bold tracking-tight text-accent sm:text-xl">
                 <CountUp target={s.value} prefix={s.prefix} suffix={s.suffix} active={inView} />
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+              </span>
+              <span className="text-xs text-muted-foreground">{s.label}</span>
             </motion.div>
           ))}
         </div>

@@ -22,17 +22,62 @@ const Footer = ({ compact = false }: FooterProps) => {
 
   if (compact) {
     return (
-      <footer className="border-t border-border py-8 pb-safe">
-        <div className="container-wide flex flex-col items-center gap-6 px-4 md:flex-row md:justify-between">
-          <img src={axivaWordmark} alt="AXIVA" className="h-5 w-auto" />
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-3">
-            {compactLinks.map(([label, to]) => (
-              <Link key={to} to={to} className="text-sm text-muted-foreground hover:text-accent">
-                {label}
+      <footer className="border-t border-white/[0.04] py-10 pb-safe">
+        <div className="container-wide px-4">
+          {/* Tetris-style modular footer grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+            {/* Logo block */}
+            <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] p-4 flex flex-col justify-between">
+              <img src={axivaWordmark} alt="AXIVA" className="h-5 w-auto" />
+              <p className="text-[10px] text-muted-foreground/50 mt-3">AI presentation platform</p>
+            </div>
+            {/* Links block */}
+            <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] p-4">
+              <nav aria-label="Footer" className="flex flex-col gap-2">
+                {compactLinks.slice(0, 4).map(([label, to]) => (
+                  <Link key={to} to={to} className="text-xs text-muted-foreground hover:text-accent transition-colors">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+            {/* CTA block */}
+            <div className="rounded-xl border border-accent/20 bg-accent/[0.05] p-4 flex flex-col justify-center items-center text-center">
+              <p className="text-xs font-semibold mb-2">Start free</p>
+              <Link
+                to="/auth?mode=signup&next=%2Fcreate"
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-accent/90 transition-colors"
+              >
+                Create a deck →
               </Link>
-            ))}
-          </nav>
-          <p className="text-xs text-muted-foreground">© 2025-26 AXIVA. All rights reserved.</p>
+            </div>
+            {/* Social block */}
+            <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] p-4">
+              <p className="text-[10px] font-semibold text-muted-foreground mb-2">Follow</p>
+              <div className="flex flex-col gap-2">
+                {[
+                  ["X / Twitter", "https://x.com/inaxiva"],
+                  ["LinkedIn", "https://www.linkedin.com/company/111021149/"],
+                  ["Substack", "https://axiva.substack.com"],
+                ].map(([label, href]) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-accent transition-colors">
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Bottom bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-white/[0.04]">
+            <p className="text-[10px] text-muted-foreground/40">© 2025-27 AXIVA. All rights reserved.</p>
+            <div className="flex gap-4">
+              {compactLinks.slice(4).map(([label, to]) => (
+                <Link key={to} to={to} className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground">
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </footer>
     );

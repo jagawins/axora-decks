@@ -20,7 +20,8 @@ export default function FinalCTA() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <div className="h-[300px] w-[600px] rounded-full bg-accent/[0.06] blur-[120px]" />
+        <div className="h-[400px] w-[600px] rounded-full bg-[#3b82f6]/[0.07] blur-[150px]" />
+        <div className="absolute top-10 right-1/3 h-[250px] w-[350px] rounded-full bg-[#7c3aed]/[0.05] blur-[130px]" />
       </div>
 
       <div className="container-wide text-center relative">

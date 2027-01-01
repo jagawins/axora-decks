@@ -192,10 +192,11 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-border/40 px-4 pb-12 pt-20 sm:pb-16 sm:pt-24">
-      {/* Restrained background: one soft field, no multi-colour gradients */}
+    <section className="relative overflow-hidden border-b border-border/40 px-4 pb-14 pt-20 sm:pb-20 sm:pt-28">
+      {/* Command Center gradient orb — single blue-purple light source */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[900px] max-w-none -translate-x-1/2 rounded-full bg-accent/[0.07] blur-[140px]" />
+        <div className="absolute -top-40 left-1/3 h-[500px] w-[700px] max-w-none rounded-full bg-[#3b82f6]/[0.08] blur-[160px]" />
+        <div className="absolute top-20 right-1/4 h-[300px] w-[400px] max-w-none rounded-full bg-[#7c3aed]/[0.05] blur-[140px]" />
       </div>
 
       <div className="container-wide relative">
@@ -364,14 +365,16 @@ const Hero = () => {
             </motion.form>
           </div>
 
-          {/* ── Right column: auto-playing product demo ── */}
+          {/* ── Right column: auto-playing product demo in frosted glass ── */}
           <motion.div
             className="lg:pt-2"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.3 }}
           >
-            <HeroProductDemo />
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1.5 backdrop-blur-xl shadow-2xl shadow-black/30">
+              <HeroProductDemo />
+            </div>
           </motion.div>
         </div>
       </div>

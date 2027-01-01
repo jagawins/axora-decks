@@ -26,9 +26,9 @@ const LOGOS = [
 
 export default function LogoCloud() {
   return (
-    <section className="border-b border-border/30 px-4 py-6">
+    <section className="px-4 py-6">
       <div className="container-wide">
-        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground/60">
             Powered by
           </p>
