@@ -85,6 +85,7 @@ import EditorToolset from "@/components/editor/EditorToolset";
 import { BLOCK_ICONS, getBlockIcon } from "@/lib/block-icons";
 import { BrandKitPanel } from "@/components/BrandKitPanel";
 import { ExportMenu } from "@/components/ExportMenu";
+import { DeckQualityBadge } from "@/components/editor/DeckQualityBadge";
 import { EditorMoreMenu } from "@/components/editor/EditorMoreMenu";
 import { VersionHistorySheet } from "@/components/editor/VersionHistorySheet";
 import { SlideLocksSheet } from "@/components/editor/SlideLocksSheet";
@@ -1121,6 +1122,13 @@ const Editor = () => {
                 Present
               </Button>
             </div>
+
+            {/* Quality Score Badge */}
+            {blocks.length > 0 && (
+              <DeckQualityBadge
+                blocks={blocks.map(b => ({ type: b.type, content: b.content as Record<string, unknown> }))}
+              />
+            )}
 
             <Button variant="hero" size="sm" onClick={handleSave} disabled={saving || !hasUnsavedChanges}>
               {saving ? (
