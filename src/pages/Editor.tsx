@@ -86,6 +86,8 @@ import { BLOCK_ICONS, getBlockIcon } from "@/lib/block-icons";
 import { BrandKitPanel } from "@/components/BrandKitPanel";
 import { ExportMenu } from "@/components/ExportMenu";
 import { DeckQualityBadge } from "@/components/editor/DeckQualityBadge";
+import { ExportPreviewGate } from "@/components/ExportPreviewGate";
+import { UpgradeInterstitial } from "@/components/UpgradeInterstitial";
 import { EditorMoreMenu } from "@/components/editor/EditorMoreMenu";
 import { VersionHistorySheet } from "@/components/editor/VersionHistorySheet";
 import { SlideLocksSheet } from "@/components/editor/SlideLocksSheet";
@@ -831,14 +833,18 @@ const Editor = () => {
     }
   };
 
+  // Export preview gate state
+  const [exportPreviewOpen, setExportPreviewOpen] = useState(false);
+  const [exportPreviewFormat, setExportPreviewFormat] = useState<"pptx" | "pdf">("pptx");
+
   const exportPdf = () => {
     if (!projectId) return;
 
-    // Hard gate — PDF export is paid-only (same as PPTX)
+    // Show preview gate instead of hard block — converts better
     const isPaid = subscription.subscribed && subscription.tier !== 'free';
     if (!isPaid) {
-      setUpgradeGateFeature("PDF Export");
-      setUpgradeGateOpen(true);
+      setExportPreviewFormat("pdf");
+      setExportPreviewOpen(true);
       return;
     }
 
@@ -851,12 +857,12 @@ const Editor = () => {
   const exportPptx = async () => {
     if (!projectId) return;
 
-    // Show upgrade prompt for free users — hard gate (no watermarked download)
+    // Show preview gate — lets user SEE their export before paying
     const isPaid = subscription.subscribed && subscription.tier !== 'free';
     if (!isPaid) {
-      setUpgradeGateFeature("PowerPoint Export");
-      setUpgradeGateOpen(true);
-      return; // Block export for free users — key conversion point
+      setExportPreviewFormat("pptx");
+      setExportPreviewOpen(true);
+      return;
     }
 
     setPptxLoading(true);
@@ -1934,6 +1940,13 @@ const Editor = () => {
 
       {/* Upgrade Gate Modal */}
       <UpgradeGateModal open={upgradeGateOpen} onOpenChange={setUpgradeGateOpen} feature={upgradeGateFeature} />
+      <ExportPreviewGate
+        open={exportPreviewOpen}
+        onClose={() => setExportPreviewOpen(false)}
+        format={exportPreviewFormat}
+        deckTitle={project?.title || "Untitled"}
+        slideCount={blocks.length}
+      />
       <PostGenBanner
         visible={showPostGenBanner}
         onDismiss={() => setShowPostGenBanner(false)}

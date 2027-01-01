@@ -37,6 +37,7 @@ import WhatsNew from '@/components/WhatsNew';
 import UseAxivaAnywhere from '@/components/UseAxivaAnywhere';
 import SlideLibrary from '@/components/dashboard/SlideLibrary';
 import ImportDecks from '@/components/dashboard/ImportDecks';
+import { EngagementNudge } from '@/components/dashboard/EngagementNudge';
 
 interface Project {
   id: string;
@@ -580,6 +581,9 @@ const Dashboard = () => {
               <div className="mb-6">
                 <OnboardingChecklist />
               </div>
+
+              {/* Conversion nudge — context-aware upgrade prompt */}
+              <EngagementNudge projectCount={projects.length} />
 
               {/* Brand Kit Card - top of library */}
               <div className="mb-6">
