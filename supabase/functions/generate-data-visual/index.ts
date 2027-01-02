@@ -172,7 +172,7 @@ async function handleRequest(req: Request, usage: Usage): Promise<Response> {
       if (match) {
         blocks = JSON.parse(match[0]);
       } else {
-        console.error(`[DATA-VISUAL] Parse failed:`, cleaned.slice(0, 200));
+        console.error(`[DATA-VISUAL] Parse failed, length:`, cleaned.length);
         return new Response(JSON.stringify({ error: "Failed to parse visual data" }), {
           status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" }
         });

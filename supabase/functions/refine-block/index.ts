@@ -510,7 +510,7 @@ ${block!.type === "image" ? '{ "src": "url", "alt": "description", "caption": "c
       }
     }
 
-    console.error(`[${requestId}] No valid parseable response, raw data:`, JSON.stringify(data));
+    console.error(`[${requestId}] No valid parseable response, stop reason:`, data?.stop_reason);
     return new Response(
       JSON.stringify({ error: "Failed to refine block. Please try again.", requestId }),
       { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }

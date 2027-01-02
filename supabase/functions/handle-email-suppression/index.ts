@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { WebhookError, verifyWebhookRequest } from 'npm:@lovable.dev/webhooks-js'
+import { errorCodes } from '../_shared/safe-log.ts'
 
 // Suppression event payload sent by the Go API when Mailgun reports
 // a bounce, complaint, or unsubscribe.
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
           return jsonResponse({ error: 'Verification failed' }, 401)
       }
     }
-    console.error('Unexpected error during verification', { error })
+    console.error('Unexpected error during verification', errorCodes(error))
     return jsonResponse({ error: 'Internal error' }, 500)
   }
 
@@ -96,8 +97,7 @@ Deno.serve(async (req) => {
 
   if (suppressError) {
     console.error('Failed to upsert suppressed email', {
-      error: suppressError,
-      email_redacted: normalizedEmail[0] + '***@' + normalizedEmail.split('@')[1],
+      ...errorCodes(suppressError),
     })
     return jsonResponse({ error: 'Failed to write suppression' }, 500)
   }
@@ -120,12 +120,11 @@ Deno.serve(async (req) => {
   if (insertError) {
     // Non-fatal — log and continue. The suppression was already recorded.
     console.warn('Failed to insert email_send_log', {
-      error: insertError,
+      ...errorCodes(insertError),
     })
   }
 
   console.log('Suppression processed', {
-    email_redacted: normalizedEmail[0] + '***@' + normalizedEmail.split('@')[1],
     reason: payload.reason,
     is_retry: payload.is_retry,
     retry_count: payload.retry_count,

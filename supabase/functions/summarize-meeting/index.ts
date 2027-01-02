@@ -164,7 +164,7 @@ ${truncated}`;
         .trim();
       summary = JSON.parse(cleaned);
     } catch {
-      console.error("Failed to parse summary JSON:", textContent.text);
+      console.error("Failed to parse summary JSON, length:", textContent.text.length);
       summary = {
         overview: textContent.text,
         decisions: [],
@@ -204,7 +204,7 @@ ${truncated}`;
           });
         }
 
-        console.log(`Updated meeting ${meeting_id} with summary${needsTitle && summary.title ? ` (auto-title: "${summary.title}")` : ""}`);
+        console.log(`Updated meeting ${meeting_id} with summary`);
       } catch (err) {
         console.error("Failed to update meeting record:", err);
         // Don't fail the whole request — still return the summary

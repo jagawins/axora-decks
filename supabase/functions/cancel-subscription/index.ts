@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { EMAIL_PROOF_MESSAGE, hasProvenEmail } from "../_shared/email-proof.ts";
+import { errorCodes, redactedMessage } from "../_shared/safe-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -95,7 +96,7 @@ serve(async (req) => {
       logStep("Cancellation email sent", { success: !emailResponse.error });
     } catch (emailErr) {
       // Non-fatal — log and continue
-      logStep("Failed to send cancellation email (non-fatal)", { error: String(emailErr) });
+      logStep("Failed to send cancellation email (non-fatal)", errorCodes(emailErr));
     }
 
     return new Response(JSON.stringify({ success: true, status: canceled.status }), {
@@ -104,7 +105,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR", { message: errorMessage });
+    logStep("ERROR", { message: redactedMessage(error) });
     return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,

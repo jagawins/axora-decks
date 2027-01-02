@@ -109,7 +109,7 @@ serve(async (req) => {
 
     const result = await response.json();
 
-    console.log(`Transcription complete in ${elapsed}ms: "${result.text?.substring(0, 50)}..."`);
+    console.log(`Transcription complete in ${elapsed}ms`);
 
     return new Response(
       JSON.stringify({

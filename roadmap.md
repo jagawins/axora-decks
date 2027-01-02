@@ -16,4 +16,6 @@
 - [x] Fix the 24 selected security findings (email queue, billing and admin email proof, AI limits, image ownership, voice sign-in, Pro loading state); restore deck generation after the Sonnet 5.5 switch. Screen changes unpublished.
 - [ ] Turn on mandatory email confirmation for sign-ups: waits on the notify.axiva.ai email records being repaired, otherwise new email sign-ups would be locked out.
 - [x] Fix the 34 selected security findings (addresses in logs, poll totals, version-history times, deck views, help chat, plan checks, template fields, poll report download). Screen changes unpublished; the live site's older voting page still works meanwhile.
-- [ ] Decide whether to extend the same rules outside that selection: addresses in the checkout and billing-portal logs, and plan limits on outline, block writing, refine, deep research, document reading, transcription and meeting summaries. Waits on the owner.
+- [x] Remove addresses, private links and customers' content from the remaining server logs (billing, email sending, transcription, meeting summaries, AI replies), and let signed-in people open other people's active live polls. Both live.
+- [ ] Add free-plan limits to outline, block writing, refine, deep research, document reading, transcription and meeting summaries. Waits on the owner saying what free accounts get.
+- [ ] Decide whether free accounts keep AI charts within the 10 monthly generations (current) or charts become Pro only, as the pricing page says. Waits on the owner.

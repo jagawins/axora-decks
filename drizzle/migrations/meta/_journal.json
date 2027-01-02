@@ -71,6 +71,13 @@
       "when": 1798848401014,
       "tag": "0009_protect_poll_totals_and_version_history",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798850855709,
+      "tag": "0010_signed_in_users_can_open_active_polls",
+      "breakpoints": true
     }
   ]
 }

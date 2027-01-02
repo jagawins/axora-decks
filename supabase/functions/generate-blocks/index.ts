@@ -947,7 +947,7 @@ function parseAIResponse(data: Record<string, unknown>, requestId: string): { bl
     const toolUse = contentBlocks.find(b => b.type === "tool_use" && b.name === "create_blocks");
     if (toolUse?.input) {
       const result = toolUse.input as { blocks?: Array<{ type: string; content: BlockContent }> };
-      console.log(`[${requestId}] First block shape:`, JSON.stringify(result.blocks?.[0] ?? {}).slice(0, 300));
+      console.log(`[${requestId}] First block fields:`, Object.keys(result.blocks?.[0] ?? {}));
       if (Array.isArray(result.blocks)) {
         return { blocks: result.blocks };
       }
@@ -960,7 +960,7 @@ function parseAIResponse(data: Record<string, unknown>, requestId: string): { bl
       try {
         const cleanContent = textBlock.text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
         const result = JSON.parse(cleanContent);
-        console.log(`[${requestId}] First block shape (text):`, JSON.stringify(result.blocks?.[0] ?? {}).slice(0, 300));
+        console.log(`[${requestId}] First block fields (text):`, Object.keys(result.blocks?.[0] ?? {}));
         if (Array.isArray(result.blocks)) {
           return { blocks: result.blocks };
         }
