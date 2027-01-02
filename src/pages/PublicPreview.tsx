@@ -183,8 +183,7 @@ export default function PublicPreview() {
           title={project?.title}
           theme={project?.theme}
           brandKit={project?.brand_kit}
-          trackViews
-          projectId={project?.id}
+          share={token ? { token, passcode: passcode.trim() || undefined } : undefined}
         />
 
         {/* "Made with AXIVA" watermark — shown on all shared decks */}

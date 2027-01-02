@@ -1,35 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isProvenAdmin } from "../_shared/email-proof.ts";
+import { parseSeedData } from "./seed-data.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-interface TemplateData {
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  tags: string[];
-  thumbnail_url: string | null;
-  is_featured: boolean;
-  version?: number;
-  default_theme_id?: string;
-}
-
-interface TemplateBlockData {
-  template_slug: string;
-  order_index: number;
-  type: string;
-  content: Record<string, unknown>;
-}
-
-interface SeedData {
-  templates: TemplateData[];
-  template_blocks: TemplateBlockData[];
-}
 
 serve(async (req) => {
   // Handle CORS
@@ -77,17 +54,18 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Parse the seed data from the request body
-    const seedData: SeedData = await req.json();
-
-    if (!seedData.templates || !seedData.template_blocks) {
-      throw new Error("Invalid seed data: missing templates or template_blocks");
+    const parsed = parseSeedData(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Invalid seed data", details: parsed.error.flatten() }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
+    const seedData = parsed.data;
 
     console.log(`Seeding ${seedData.templates.length} templates and ${seedData.template_blocks.length} blocks`);
 
-    // Check for force flag in request body
-    const body = await req.clone().json().catch(() => ({}));
-    const force = body.force === true;
+    const force = seedData.force === true;
 
     // Check if templates already exist
     const { count } = await supabase

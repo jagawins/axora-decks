@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3";
+import { reserve } from "../_shared/ai-allowance.ts";
+import { isPaidUser } from "../_shared/paid-plan.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,7 +35,17 @@ RULES:
 - NEVER return text, heading, list, or callout blocks
 - ONLY return the JSON array, nothing else`;
 
-serve(async (req) => {
+const Body = z.object({
+  prompt: z.string().trim().min(1).max(60_000),
+  blockType: z.string().max(50).nullish(),
+  chartSubtype: z.enum(["bar", "donut", "area", "line", "stacked_bar"]).nullish().catch(null),
+  imageBase64: z.string().max(10_000_000).nullish(),
+});
+
+/** Set once a free user's generation is counted, so a failure can be refunded. */
+type Usage = { release?: () => Promise<void> };
+
+async function handleRequest(req: Request, usage: Usage): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -46,21 +59,23 @@ serve(async (req) => {
   }
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
-  const { error: authError } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
-  if (authError) {
+  const token = authHeader.replace("Bearer ", "");
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
 
   try {
-    const { prompt, blockType, chartSubtype, imageBase64 } = await req.json();
-
-    if (!prompt || typeof prompt !== "string") {
-      return new Response(JSON.stringify({ error: "prompt is required" }), {
+    const body = Body.safeParse(await req.json().catch(() => null));
+    if (!body.success) {
+      return new Response(JSON.stringify({ error: "Please describe your data in up to 60,000 characters.", details: body.error.flatten() }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
+
+    const { prompt, blockType, chartSubtype, imageBase64 } = body.data;
 
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
     if (!ANTHROPIC_API_KEY) {
@@ -68,6 +83,19 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "AI not configured" }), {
         status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
+    }
+
+    // Free accounts draw on the same monthly AI generations as decks.
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if (!(await isPaidUser(admin, user, token))) {
+      const attempt = await reserve(admin, user.id, "deck_attempt");
+      const generation = attempt.allowed ? await reserve(admin, user.id, "deck") : null;
+      if (!generation?.allowed) {
+        return new Response(JSON.stringify({ error: "You have used this month's free AI generations. Upgrade to Pro for unlimited charts and timelines. Already on Pro? Sign in with Google, Apple or an email link." }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      usage.release = generation.release;
     }
 
     let typeHint = "";
@@ -129,7 +157,8 @@ serve(async (req) => {
     }
 
     const aiData = await aiRes.json();
-    const text = aiData.content?.[0]?.text || "";
+    // The reply can start with a thinking block, so pick out the text.
+    const text: string = (aiData.content ?? []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
     console.log("[DATA-VISUAL] AI response length:", text.length);
 
     const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
@@ -173,4 +202,11 @@ serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
+}
+
+serve(async (req) => {
+  const usage: Usage = {};
+  const response = await handleRequest(req, usage);
+  if (!response.ok) await usage.release?.();
+  return response;
 });

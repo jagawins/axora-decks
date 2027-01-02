@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import pptxgen from "npm:pptxgenjs@3.12.0";
+import { isPaidUser } from "../_shared/paid-plan.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -550,7 +551,7 @@ serve(async (req) => {
       return json(503, { error: "Service not configured" });
     }
 
-    const { project_id, is_paid } = await req.json();
+    const { project_id } = await req.json();
 
     if (!project_id || typeof project_id !== "string") {
       return json(400, { error: "project_id is required" });
@@ -592,6 +593,9 @@ serve(async (req) => {
       return json(400, { error: "No blocks found for this project" });
     }
 
+    // The watermark follows the plan on record, never the request.
+    const isPaid = await isPaidUser(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), _authUser, token);
+
     const brand: BrandKit = (project.brand_kit as BrandKit) || {};
 
     // Build presentation
@@ -601,7 +605,7 @@ serve(async (req) => {
     pres.title = String(project.title || "Untitled Deck");
 
     for (const block of blocks) {
-      addBlockToSlide(pres, block, brand, !is_paid);
+      addBlockToSlide(pres, block, brand, !isPaid);
     }
 
     // Generate as base64 to avoid binary transfer corruption

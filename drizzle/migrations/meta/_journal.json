@@ -64,6 +64,13 @@
       "when": 1798822356718,
       "tag": "0008_lock_email_queue_and_add_ai_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798848401014,
+      "tag": "0009_protect_poll_totals_and_version_history",
+      "breakpoints": true
     }
   ]
 }

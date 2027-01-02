@@ -174,11 +174,11 @@ serve(async (req) => {
           if (res.ok) {
             sentCount++;
           } else {
-            const err = await res.text();
-            console.error(`[BROADCAST] Failed to send to ${sub.email}:`, err);
+            await res.body?.cancel();
+            console.error(`[BROADCAST] Send failed: status ${res.status}`);
           }
         } catch (e) {
-          console.error(`[BROADCAST] Error sending to ${sub.email}:`, e);
+          console.error(`[BROADCAST] Send failed: ${e instanceof Error ? e.name : "unknown error"}`);
         }
       });
 

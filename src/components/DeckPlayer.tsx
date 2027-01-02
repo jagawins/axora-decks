@@ -33,8 +33,8 @@ interface DeckPlayerProps {
   initialSlide?: number;
   onEditSlide?: (blockIds: string[]) => void;
   onQuickAction?: (blockId: string, instruction: string) => Promise<void>;
-  trackViews?: boolean;
-  projectId?: string;
+  /** Set on shared decks: records views as someone who opened this link. */
+  share?: { token: string; passcode?: string };
 }
 
 type ViewMode = "deck" | "document";
@@ -48,8 +48,7 @@ export default function DeckPlayer({
   initialSlide = 0,
   onEditSlide,
   onQuickAction,
-  trackViews,
-  projectId,
+  share,
 }: DeckPlayerProps) {
   const slides = useMemo(() => computeSlides(blocks), [blocks]);
   const [currentSlide, setCurrentSlide] = useState(
@@ -80,27 +79,27 @@ export default function DeckPlayer({
 
   const sendViewBeacon = useCallback(
     (slideIndex: number, durationMs: number) => {
-      if (!trackViews || !projectId) return;
+      if (!share) return;
       const durationSeconds = Math.round(durationMs / 1000);
       if (durationSeconds < 1) return;
 
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/record-view`;
       const body = JSON.stringify({
-        project_id: projectId,
+        share_token: share.token,
+        passcode: share.passcode,
         slide_index: slideIndex,
         duration_seconds: durationSeconds,
         viewer_hash: viewerHash.current,
       });
-      const blob = new Blob([body], { type: "application/json" });
-      navigator.sendBeacon?.(url, blob) ||
-        fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-          body,
-          keepalive: true,
-        }).catch(() => {});
+      // Not sendBeacon: it always sends credentials, which this endpoint's CORS rules refuse.
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        body,
+        keepalive: true,
+      }).catch(() => {});
     },
-    [trackViews, projectId]
+    [share?.token, share?.passcode]
   );
 
   // Navigation

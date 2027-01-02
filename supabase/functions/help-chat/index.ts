@@ -1,5 +1,12 @@
 // Public help-chat for site visitors (no sign-in). Abuse limits: input caps,
-// small output, per-IP in-memory rate limit. Returns no private data.
+// small output, per-IP in-memory limit and a site-wide daily cap on paid replies.
+// Returns no private data.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { MAX_MESSAGES, signReply, trustedHistory } from "./history.ts";
+
+/** Most replies the whole site can buy in one day. */
+const DAILY_REPLIES = 300;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -62,15 +69,23 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
-  const raw = Array.isArray(body?.messages) ? body.messages.slice(-10) : [];
-  const messages = raw
-    .filter((m: any) => (m?.role === "user" || m?.role === "assistant") && typeof m?.content === "string" && m.content.trim())
-    .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1000) }));
-  if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "No question provided" }, 400);
-  while (messages[0]?.role !== "user") messages.shift();
-
   const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!key) return json({ error: "Assistant unavailable" }, 503);
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key || !url || !serviceKey) return json({ error: "Assistant unavailable" }, 503);
+
+  const raw = Array.isArray(body?.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
+  const messages = await trustedHistory(raw, serviceKey);
+  if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "No question provided" }, 400);
+
+  const { data: withinCap, error: capError } = await createClient(url, serviceKey).rpc("reserve_ai_usage", {
+    _user_id: "00000000-0000-0000-0000-000000000000",
+    _kind: "help_chat",
+    _period: new Date().toISOString().slice(0, 10),
+    _limit: DAILY_REPLIES,
+  });
+  if (capError) return json({ error: "Assistant unavailable" }, 503);
+  if (withinCap !== true) return json({ error: "The assistant has reached today's limit. Please try again tomorrow." }, 429);
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -82,5 +97,10 @@ Deno.serve(async (req) => {
     return json({ error: "Assistant unavailable" }, 502);
   }
   const data = await res.json();
-  return json({ reply: (data?.content ?? []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("\n").trim(), stop: data?.stop_reason });
+  const reply = (data?.content ?? []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("\n").trim();
+  return json({
+    reply,
+    signature: await signReply(messages[messages.length - 1].content, reply, serviceKey),
+    stop: data?.stop_reason,
+  });
 });

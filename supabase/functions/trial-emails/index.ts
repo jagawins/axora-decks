@@ -197,12 +197,12 @@ serve(async (req) => {
         });
 
         if (!resendRes.ok) {
-          const errBody = await resendRes.text();
-          console.error(`[TRIAL-EMAILS] Resend error for ${user.email} (${drip.key}):`, errBody);
+          await resendRes.body?.cancel();
+          console.error(`[TRIAL-EMAILS] Send failed for user ${user.id} (${drip.key}): status ${resendRes.status}`);
           continue;
         }
         await resendRes.text();
-        console.log(`[TRIAL-EMAILS] Sent "${drip.subject}" to ${user.email} (${drip.key})`);
+        console.log(`[TRIAL-EMAILS] Sent "${drip.subject}" to user ${user.id} (${drip.key})`);
 
         await supabase.from("trial_emails").insert({
           user_id: user.id,

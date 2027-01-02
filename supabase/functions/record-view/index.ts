@@ -1,4 +1,5 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { ViewBody, viewerMayRecord } from "./access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,74 +7,43 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-interface ReqBody {
-  project_id: string;
-  slide_index?: number;
-  duration_seconds?: number;
-  viewer_hash?: string;
-}
+const json = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-function json(status: number, body: Record<string, unknown>) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}
-
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
-  if (req.method !== "POST") {
-    return json(405, { error: "Method not allowed" });
-  }
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
 
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-    const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) return json(503, { error: "Service not configured" });
 
-    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-      return json(503, { error: "Service not configured" });
-    }
+    const parsed = ViewBody.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json(400, { error: "Invalid view", details: parsed.error.flatten() });
+    const view = parsed.data;
 
-    const body = (await req.json()) as ReqBody;
+    // Only someone who can open the shared deck may add to its history, so the
+    // project comes from the share link rather than from the request.
+    const admin = createClient(url, serviceKey);
+    const { data: project, error } = await admin
+      .from("projects")
+      .select("id, share_enabled, share_passcode")
+      .eq("share_token", view.share_token)
+      .maybeSingle();
+    if (error) return json(502, { error: "Failed to record view" });
+    if (!(await viewerMayRecord(project, view.passcode))) return json(403, { error: "Forbidden" });
 
-    if (!body?.project_id || typeof body.project_id !== "string") {
-      return json(400, { error: "project_id is required" });
-    }
-
-    // UUID validation
-    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (!uuidRe.test(body.project_id)) {
-      return json(400, { error: "project_id must be a valid UUID" });
-    }
-
-    // Insert the view record
-    const insertRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/deck_views`,
-      {
-        method: "POST",
-        headers: {
-          apikey: SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          project_id: body.project_id,
-          slide_index: body.slide_index ?? null,
-          duration_seconds: body.duration_seconds ?? null,
-          viewer_hash: body.viewer_hash ?? null,
-        }),
-      }
-    );
-
-    if (!insertRes.ok) {
-      console.error("Failed to insert view:", insertRes.status);
+    const { error: insertError } = await admin.from("deck_views").insert({
+      project_id: project!.id,
+      slide_index: view.slide_index ?? null,
+      duration_seconds: view.duration_seconds ?? null,
+      viewer_hash: view.viewer_hash ?? null,
+    });
+    if (insertError) {
+      console.error("Failed to insert view:", insertError.code);
       return json(502, { error: "Failed to record view" });
     }
-
     return json(200, { ok: true });
   } catch (e) {
     console.error("Unexpected error:", e);

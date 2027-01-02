@@ -966,6 +966,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cast_poll_vote: {
+        Args: { choice: string; poll_code: string; voter: string }
+        Returns: Json
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -998,6 +1002,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      record_poll_vote: {
+        Args: { _choice: string; _code: string; _voter: string }
+        Returns: Json
       }
       release_ai_usage: {
         Args: { _kind: string; _period: string; _user_id: string }

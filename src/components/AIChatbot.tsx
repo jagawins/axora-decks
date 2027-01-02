@@ -16,6 +16,8 @@ import { MessageSquare, X, Send, Loader2, Sparkles, ArrowRight } from "lucide-re
 interface Message {
   role: "user" | "assistant";
   content: string;
+  /** Proves to the server that it wrote this reply. */
+  signature?: string;
 }
 
 
@@ -58,11 +60,11 @@ export default function AIChatbot() {
 
     try {
       const { data, error } = await supabase.functions.invoke("help-chat", {
-        body: { messages: newMessages.slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 1000) })) },
+        body: { messages: newMessages.slice(-10).map(m => ({ role: m.role, content: m.role === "user" ? m.content.slice(0, 1000) : m.content, signature: m.signature })) },
       });
       if (error) throw error;
       const assistantText = data?.reply || "Sorry, I could not process that. Please try again.";
-      setMessages(prev => [...prev, { role: "assistant", content: assistantText }]);
+      setMessages(prev => [...prev, { role: "assistant", content: assistantText, signature: data?.signature }]);
     } catch {
       setMessages(prev => [...prev, { 
         role: "assistant", 

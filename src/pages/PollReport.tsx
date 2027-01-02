@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
+import { csvCell } from "@/lib/csv";
 
 interface PollData {
   id: string;
@@ -83,7 +84,7 @@ export default function PollReport() {
     if (!poll) return null;
     const results = poll.results || {};
     const totalResponses = Object.values(results).reduce((a, b) => a + b, 0);
-    const uniqueVoters = new Set(votes.map((v) => v.voter_id)).size;
+    const uniqueVoters = new Set(votes.map((v) => v.voter_id.split(":")[0])).size;
     const topChoice = Object.entries(results).sort(([, a], [, b]) => b - a)[0];
     const duration = votes.length > 1
       ? Math.round(
@@ -114,7 +115,7 @@ export default function PollReport() {
         const pct = stats.totalResponses > 0
           ? Math.round((count / stats.totalResponses) * 100)
           : 0;
-        lines.push(`"${choice.replace(/"/g, '""')}",${count},${pct}%`);
+        lines.push(`${csvCell(choice)},${count},${pct}%`);
       });
     lines.push("");
     lines.push(`Total Responses,${stats.totalResponses}`);

@@ -300,8 +300,8 @@ serve(async (req) => {
       });
 
       if (!resendRes.ok) {
-        const err = await resendRes.text();
-        console.error(`[WEEKLY-ANALYTICS] Resend error for ${email}:`, err);
+        await resendRes.body?.cancel();
+        console.error(`[WEEKLY-ANALYTICS] Send failed for user ${userId}: status ${resendRes.status}`);
         continue;
       }
 
@@ -312,7 +312,7 @@ serve(async (req) => {
       });
 
       emailsSent++;
-      console.log(`[WEEKLY-ANALYTICS] Sent to ${email}: ${totalViews} views across ${decks.length} decks`);
+      console.log(`[WEEKLY-ANALYTICS] Sent to user ${userId}: ${totalViews} views across ${decks.length} decks`);
     }
 
     return new Response(

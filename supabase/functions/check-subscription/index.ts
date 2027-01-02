@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { hasProOverride } from "../_shared/email-proof.ts";
+import { hasProOverride, hasProvenEmail } from "../_shared/email-proof.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,11 +42,11 @@ serve(async (req) => {
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
     const user = userData.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("User authenticated", { userId: user.id });
 
     // Admin override — founder always gets Pro, once the email is proven
     if (hasProOverride(user, token)) {
-      logStep("Admin override — granting Pro tier", { email: user.email });
+      logStep("Admin override — granting Pro tier", { userId: user.id });
       return new Response(JSON.stringify({
         subscribed: true,
         product_id: "admin_override",
@@ -59,7 +59,10 @@ serve(async (req) => {
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    // Stripe customers are found by email, so an unproven email must not reach them.
+    const customers = hasProvenEmail(user, token)
+      ? await stripe.customers.list({ email: user.email, limit: 1 })
+      : { data: [] };
 
     if (customers.data.length === 0) {
       logStep("No Stripe customer found, checking subscriptions table fallback");

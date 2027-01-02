@@ -11,6 +11,7 @@ import { Helmet } from "react-helmet-async";
 import { cn } from "@/lib/utils";
 import { BarChart3, Check, Loader2, Trophy, X, Send, Cloud, MessageSquare, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { castPollVote } from "@/lib/poll-vote";
 
 interface PollData {
   question: string;
@@ -34,6 +35,7 @@ export default function LivePollParticipant() {
   const [error, setError] = useState<string | null>(null);
   const [voted, setVoted] = useState<string | null>(null);
   const [voting, setVoting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Word Cloud state
   const [wordInput, setWordInput] = useState("");
@@ -85,69 +87,60 @@ export default function LivePollParticipant() {
     return Object.keys(poll.results);
   };
 
+  const VOTE_FAILED = "Your response was not saved. Please try again.";
+
   const vote = async (choice: string) => {
     if (voted || voting || !code) return;
     setVoting(true);
-    const { error: err } = await supabase.rpc("increment_poll_vote" as any, {
-      poll_code: code,
-      choice,
-    });
-    if (!err) {
-      setVoted(choice);
-      // Update local results for instant feedback
-      if (poll) {
-        setPoll({
-          ...poll,
-          results: {
-            ...poll.results,
-            [choice]: (poll.results[choice] || 0) + 1,
-          },
-        });
-      }
+    setNotice(null);
+    const result = await castPollVote(code, choice);
+    if (result) {
+      setVoted(result.choice);
+      setPoll((prev) => prev && { ...prev, results: result.results });
+      if (result.status === "duplicate") setNotice("You already answered. This is your first answer.");
+    } else {
+      setNotice(VOTE_FAILED);
     }
     setVoting(false);
   };
 
   // Word Cloud submission
   const submitWord = async () => {
-    if (!wordInput.trim() || wordSubmitted || !code) return;
+    if (!wordInput.trim() || wordSubmitted || voting || !code) return;
     setVoting(true);
-    const word = wordInput.trim().toLowerCase().slice(0, 40);
-    const voterId = `anon-${Math.random().toString(36).slice(2, 10)}`;
-    try {
-      await supabase.from("live_poll_votes" as any).insert({
-        poll_id: poll ? undefined : undefined, // Will use RPC
-        voter_id: voterId,
-        choice: word,
-      });
-    } catch {}
-    // Use RPC to increment
-    await supabase.rpc("increment_poll_vote" as any, {
-      poll_code: code,
-      choice: word,
-    });
-    setAllWords((prev) => ({ ...prev, [word]: (prev[word] || 0) + 1 }));
-    setWordSubmitted(true);
-    setWordInput("");
+    setNotice(null);
+    const result = await castPollVote(code, wordInput);
+    if (result) {
+      setAllWords(result.results);
+      setWordSubmitted(true);
+      setWordInput("");
+      if (result.status === "duplicate") setNotice(`You already submitted "${result.choice}".`);
+    } else {
+      setNotice(VOTE_FAILED);
+    }
     setVoting(false);
   };
 
+  const showQuestions = (results: Record<string, number>, mine: string) =>
+    setQaEntries((prev) => {
+      const voted = new Set(prev.filter((e) => e.myVote).map((e) => e.text)).add(mine);
+      return Object.entries(results).map(([text, upvotes]) => ({ id: text, text, upvotes, myVote: voted.has(text) }));
+    });
+
   // Q&A submission
   const submitQuestion = async () => {
-    if (!qaInput.trim() || !code) return;
+    if (!qaInput.trim() || voting || !code) return;
     setVoting(true);
-    const question = qaInput.trim().slice(0, 300);
-    const voterId = `anon-${Math.random().toString(36).slice(2, 10)}`;
-    await supabase.rpc("increment_poll_vote" as any, {
-      poll_code: code,
-      choice: question,
-    });
-    setQaEntries((prev) => [
-      { id: Date.now().toString(), text: question, upvotes: 0, myVote: false },
-      ...prev,
-    ]);
-    setQaSubmitted(true);
-    setQaInput("");
+    setNotice(null);
+    const result = await castPollVote(code, qaInput);
+    if (result) {
+      showQuestions(result.results, result.choice);
+      setQaSubmitted(result.status === "recorded");
+      setQaInput("");
+      if (result.status === "duplicate") setNotice("You already asked or upvoted that question.");
+    } else {
+      setNotice(VOTE_FAILED);
+    }
     setVoting(false);
   };
 
@@ -170,16 +163,13 @@ export default function LivePollParticipant() {
   }, [poll, code]);
 
   const upvoteQuestion = async (entry: QAEntry) => {
-    if (entry.myVote || !code) return;
-    await supabase.rpc("increment_poll_vote" as any, {
-      poll_code: code,
-      choice: entry.text,
-    });
-    setQaEntries((prev) =>
-      prev.map((e) =>
-        e.id === entry.id ? { ...e, upvotes: e.upvotes + 1, myVote: true } : e
-      )
-    );
+    if (entry.myVote || voting || !code) return;
+    setVoting(true);
+    setNotice(null);
+    const result = await castPollVote(code, entry.text);
+    if (result) showQuestions(result.results, entry.text);
+    else setNotice(VOTE_FAILED);
+    setVoting(false);
   };
 
   const voteOptions = getVoteOptions();
@@ -250,6 +240,8 @@ export default function LivePollParticipant() {
           </p>
           <h1 className="text-xl sm:text-2xl font-bold">{poll.question}</h1>
         </div>
+
+        {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
 
         {/* Word Cloud input */}
         {poll.type === "wordcloud" && (
