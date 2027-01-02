@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient as createSupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 import { unzipSync, strFromU8 } from "https://esm.sh/fflate@0.8.2";
 import { extractText } from "https://esm.sh/unpdf";
 
@@ -119,6 +121,9 @@ serve(async (req) => {
   if (_parseAuthError || !_parseAuthUser) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
+
+  const refusal = await refuseUnlessPaid(() => hasPaidPlan(_parseAuthUser, authHeader.replace("Bearer ", "")), "Document reading", corsHeaders);
+  if (refusal) return refusal;
 
   const requestId = crypto.randomUUID();
 

@@ -21,10 +21,14 @@ const FEATURE_CATEGORIES = [
     category: "AI Generation",
     features: [
       { name: "Full deck generations", free: "10 per month", pro: "Unlimited", team: "Unlimited", enterprise: "Unlimited" },
-      { name: "AI block refinements", free: "Unlimited", pro: "Unlimited", team: "Unlimited", enterprise: "Unlimited" },
+      { name: "AI rewriting & block writing", free: false, pro: "Unlimited", team: "Unlimited", enterprise: "Unlimited" },
       { name: "AI image generation", free: false, pro: true, team: true, enterprise: true },
       { name: "Smart content structuring (MECE)", free: true, pro: true, team: true, enterprise: true },
-      { name: "Document import & conversion", free: "1 per day", pro: "Unlimited", team: "Unlimited", enterprise: "Unlimited" },
+      { name: "Import pasted text, text files & PowerPoint", free: true, pro: true, team: true, enterprise: true },
+      { name: "PDF & Word document reading", free: false, pro: "Unlimited", team: "Unlimited", enterprise: "Unlimited" },
+      { name: "Deep research", free: false, pro: true, team: true, enterprise: true },
+      { name: "AI transcription & meeting summaries", free: false, pro: true, team: true, enterprise: true },
+      { name: "AI speeches & social posts", free: false, pro: true, team: true, enterprise: true },
     ],
   },
   {
@@ -42,7 +46,7 @@ const FEATURE_CATEGORIES = [
     features: [
       { name: "25+ executive block types", free: true, pro: true, team: true, enterprise: true },
       { name: "Interactive blocks (Tabs, Toggle, Reveal)", free: false, pro: true, team: true, enterprise: true },
-      { name: "Charts & data visualization", free: false, pro: true, team: true, enterprise: true },
+      { name: "AI charts & timelines", free: false, pro: true, team: true, enterprise: true },
       { name: "Decision frameworks & matrices", free: false, pro: true, team: true, enterprise: true },
       { name: "Quick AI actions (Shorter, Visual, Decision)", free: false, pro: true, team: true, enterprise: true },
     ],
@@ -96,7 +100,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What counts as a 'deck generation'?",
-    a: "A full deck generation is when you create a complete new deck from a prompt or imported document. Block-level AI refinements (Shorter, More visual, etc.) are always unlimited on every plan.",
+    a: "A full deck generation is when you create a complete new deck from a prompt or imported text. AI rewriting of single blocks (Shorter, More visual, etc.) doesn't count: it is unlimited on Pro, Team and Enterprise, and not part of the Free plan.",
   },
   {
     q: "Do you offer refunds?",

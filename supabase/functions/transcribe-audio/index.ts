@@ -9,6 +9,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +41,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
+
+  const refusal = await refuseUnlessPaid(() => hasPaidPlan(userData.user, token!), "AI transcription", corsHeaders);
+  if (refusal) return refusal;
 
   const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
   if (!OPENAI_API_KEY) {

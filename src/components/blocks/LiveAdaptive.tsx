@@ -19,6 +19,7 @@
  */
 
 import { invokeSignedIn } from "@/lib/supabase-function-client";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { useState, useCallback, useRef, createContext, useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -167,6 +168,7 @@ export function AdaptiveBlock({ payload }: { payload: AdaptiveBlockPayload }) {
   const [content, setContent] = useState(generatedContent || "");
   const [generating, setGenerating] = useState(false);
   const [lastGenerated, setLastGenerated] = useState(0);
+  const { allowPro } = useProGate();
 
   // Check if any referenced variables have been updated since last generation
   const hasUpdates = variableKeys.some(key => {
@@ -175,6 +177,7 @@ export function AdaptiveBlock({ payload }: { payload: AdaptiveBlockPayload }) {
   });
 
   const regenerate = async () => {
+    if (!allowPro("Adaptive slides")) return;
     setGenerating(true);
     try {
       // Build context from variables
@@ -185,6 +188,7 @@ export function AdaptiveBlock({ payload }: { payload: AdaptiveBlockPayload }) {
       const { data, error } = await invokeSignedIn("generate-outline", {
         body: {
           topic: "Adaptive slide content",
+          purpose: "live",
           prompt: `Based on these live inputs from the audience:\n\n${context}\n\n${basePrompt}\n\nGenerate concise, specific content. Use actual numbers from the inputs. No placeholder text. Be direct and actionable.`,
           tone: "executive",
           cardsCount: 1,
@@ -303,7 +307,10 @@ export function VoiceInputBlock({ payload }: { payload: VoiceInputPayload }) {
   const [extracting, setExtracting] = useState(false);
   const [extracted, setExtracted] = useState<Record<string, string>>({});
   const [supported, setSupported] = useState(true);
-  const [useProTranscription, setUseProTranscription] = useState(true);
+  const { allowPro, isPaid } = useProGate();
+  // Until someone picks a mode, paid accounts get AI transcription and everyone else the browser's.
+  const [pickedPro, setUseProTranscription] = useState<boolean | null>(null);
+  const useProTranscription = pickedPro ?? isPaid;
   const [transcribing, setTranscribing] = useState(false);
 
   // Refs for audio recording (Pro mode) and browser speech (Free mode)
@@ -457,7 +464,7 @@ export function VoiceInputBlock({ payload }: { payload: VoiceInputPayload }) {
   };
 
   const extractVariables = async () => {
-    if (!transcript.trim()) return;
+    if (!transcript.trim() || !allowPro("Adaptive slides")) return;
     setExtracting(true);
 
     try {
@@ -468,6 +475,7 @@ export function VoiceInputBlock({ payload }: { payload: VoiceInputPayload }) {
       const { data, error } = await invokeSignedIn("generate-outline", {
         body: {
           topic: "Variable extraction",
+          purpose: "live",
           prompt: `Extract specific values from this meeting transcript. Return ONLY the key-value pairs as a simple list, one per line, in format "key: value". If a value was not mentioned, skip it.
 
 Variables to extract:
@@ -556,7 +564,7 @@ No other text. No explanations. Just the key: value pairs that were actually men
       {/* Pro/Free toggle */}
       <div className="flex items-center gap-2">
         <button
-          onClick={() => setUseProTranscription(true)}
+          onClick={() => allowPro("AI transcription") && setUseProTranscription(true)}
           className={cn("text-[10px] px-2.5 py-1 rounded-full border transition-all",
             useProTranscription ? "border-violet-500/40 bg-violet-500/10 text-violet-500 font-bold" : "border-border/30 text-muted-foreground")}
         >

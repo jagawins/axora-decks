@@ -6,6 +6,7 @@
 - Load remote font stylesheets non-blockingly in index.html, never through src/index.css @import; homepage Inter uses font-display optional to avoid a late headline repaint.
 - Any server code that trusts an account's email (Stripe customer lookup, admin allow-list, Pro override) must first call `hasProvenEmail`/`isProvenAdmin` from `supabase/functions/_shared/email-proof.ts` — auto-confirmed sign-ups can claim any address, and `email_confirmed_at` does not prove ownership.
 - Free-plan AI limits are enforced in edge functions through `_shared/ai-allowance.ts` and `_shared/paid-plan.ts` (server-only `ai_usage` table); browser counters are display only.
+- Pro-only AI functions call `refuseUnlessPaid` (`_shared/pro-only.ts`) right after sign-in, and screens call `useProGate` first; `generate-outline` callers that are not making a deck send a `purpose` — an undeclared one draws on the free deck allowance, so it stays bounded.
 - The current Claude Sonnet model rejects forced `tool_choice`; use `auto` and require the tool in the system prompt.
 - Server logs never contain email addresses, unsubscribe tokens or raw email-provider replies; log user or message ids and status codes — logs are readable outside the owner's session.
 - Poll votes go only through the `cast_poll_vote` database function, which validates the answer and records one vote per voter; triggers pin poll totals and version-history times — clients can never write them.

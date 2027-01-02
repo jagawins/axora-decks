@@ -1,6 +1,6 @@
 /**
- * Dictation with the browser's own speech recognition, for visitors who are
- * not signed in. The paid transcription service needs an account.
+ * Dictation with the browser's own speech recognition, for visitors
+ * and free accounts. The AI transcription service is part of Pro.
  */
 interface DictationHandlers {
   onText: (text: string) => void;
@@ -33,4 +33,4 @@ export function startBrowserDictation({ onText, onEnd }: DictationHandlers): (()
 }
 
 export const DICTATION_UNSUPPORTED_MESSAGE =
-  "Voice input in this browser needs a free account. Type your brief here, or sign in to speak it.";
+  "This browser has no built-in voice input. Please type your brief here instead.";

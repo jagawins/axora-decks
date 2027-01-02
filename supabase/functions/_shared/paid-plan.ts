@@ -1,5 +1,6 @@
 /** Server-side answer to "does this signed-in user have a paid plan?" */
 import Stripe from "https://esm.sh/stripe@18.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hasProOverride, hasProvenEmail, type ProofUser } from "./email-proof.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -34,3 +35,11 @@ export async function isPaidUser(admin: any, user: ProofUser & { id: string }, t
   }
   return false;
 }
+
+/** `isPaidUser` for functions that have no server client of their own. */
+export const hasPaidPlan = (user: ProofUser & { id: string }, token: string): Promise<boolean> =>
+  isPaidUser(
+    createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } }),
+    user,
+    token,
+  );

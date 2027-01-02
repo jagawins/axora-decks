@@ -37,6 +37,9 @@ const toastMock = vi.fn();
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: toastMock }) }));
 
 const generateMock = vi.fn();
+vi.mock("@/contexts/SubscriptionContext", () => ({
+  useSubscription: () => ({ subscription: { tier: "free", subscribed: false }, loading: false }),
+}));
 vi.mock("@/lib/ai-engine", () => ({
   aiEngine: {
     generateFromPrompt: (...args: unknown[]) => generateMock(...args),

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useProGate } from "@/hooks/use-pro-gate";
 import {
   Sparkles, Loader2, Copy, Check, RefreshCw, Twitter,
   Linkedin, ArrowRight, ChevronDown, Image, Download,
@@ -72,6 +73,7 @@ const ACCENT_COLORS: Record<PostStyle, string> = {
 
 export default function SocialContentGenerator() {
   const { user } = useAuth();
+  const { allowPro } = useProGate();
   const [platform, setPlatform] = useState<Platform>("linkedin");
   const [style, setStyle] = useState<PostStyle>("thought_leadership");
   const [topic, setTopic] = useState("");
@@ -175,7 +177,7 @@ export default function SocialContentGenerator() {
   }, []);
 
   const generate = useCallback(async () => {
-    if (!topic.trim()) return;
+    if (!topic.trim() || !allowPro("AI social posts")) return;
     setGenerating(true);
     setPosts([]);
 
@@ -186,6 +188,7 @@ export default function SocialContentGenerator() {
       const { data, error } = await invokeSignedIn("generate-outline", {
         body: {
           topic,
+          purpose: "social",
           prompt: platform === "linkedin"
             ? buildLinkedInPrompt(topic, styleInfo, deckContext)
             : buildTwitterPrompt(topic, styleInfo, deckContext),

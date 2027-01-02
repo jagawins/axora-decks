@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { useNavigate } from "react-router-dom";
 import { invokeFunction } from "@/lib/supabase-function-client";
 import { supabase } from "@/integrations/supabase/client";
@@ -222,6 +223,7 @@ export default function TimelineGenerator() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const isPro = subscription.tier !== "free";
   // While the plan is still loading, Pro actions wait; they are never granted.
   const planPending = subLoading && !isPro;
@@ -249,6 +251,7 @@ export default function TimelineGenerator() {
   const generate = useCallback(async (op?: string) => {
     const p = op || prompt; if (!p.trim()) return;
     if (!user) { navigate("/auth"); return; }
+    if (!allowPro("AI charts and timelines")) return;
 
     const style = STYLES.find(s => s.id === selectedStyle);
     if (style?.pro && planPending && !autoMode) { toast({ title: "Checking your plan", description: "Please try again in a moment." }); return; }
@@ -296,7 +299,7 @@ export default function TimelineGenerator() {
       toast({ title: "Timeline generated & saved" });
     } catch (e: any) { setError(e.message || "Failed"); }
     finally { setGenerating(false); }
-  }, [prompt, selectedStyle, autoMode, user, navigate, isPro, planPending, toast]);
+  }, [prompt, selectedStyle, autoMode, user, navigate, isPro, planPending, toast, allowPro]);
 
   const downloadAsImage = useCallback(async () => {
     setDownloading(true);

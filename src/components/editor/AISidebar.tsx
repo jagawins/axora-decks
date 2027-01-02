@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import type { Block } from "@/lib/blocks";
 
 interface Finding {
@@ -46,6 +47,7 @@ const severityColors: Record<string, string> = {
 
 const AISidebar = ({ open, onToggle, blocks, onScoreUpdate, autoTriggerMode }: AISidebarProps) => {
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [activeMode, setActiveMode] = useState<string | null>(null);
@@ -64,6 +66,8 @@ const AISidebar = ({ open, onToggle, blocks, onScoreUpdate, autoTriggerMode }: A
       toast({ title: "No content", description: "Add blocks before analyzing.", variant: "destructive" });
       return;
     }
+
+    if (!allowPro("AI deck analysis")) return;
 
     setAnalyzing(true);
     setActiveMode(mode);

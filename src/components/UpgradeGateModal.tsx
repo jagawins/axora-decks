@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Lock, Sparkles, Check, ArrowRight, Crown, Zap, Image, Download, Palette, BarChart3, Briefcase } from "lucide-react";
+import { Lock, Sparkles, Check, ArrowRight, Crown, Zap, Image, Download, Palette, BarChart3, FileText, Mic, PenLine, Search } from "lucide-react";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { getVariant, trackABEvent } from "@/lib/ab-testing";
 import { SUBSCRIPTION_TIERS } from "@/lib/subscription";
@@ -76,6 +76,72 @@ const FEATURE_CONTEXTS: Record<string, {
     subtext: "Track views, time per slide, and engagement metrics on shared decks.",
     highlight: "Know exactly which slides resonate with your audience",
   },
+  "AI rewriting": {
+    icon: PenLine,
+    headline: "AI rewriting is part of Pro",
+    subtext: "Rewrite any block, polish a whole deck or apply a template with AI.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI block writing": {
+    icon: PenLine,
+    headline: "AI block writing is part of Pro",
+    subtext: "Describe what you need and AI writes the block for you.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI deck analysis": {
+    icon: BarChart3,
+    headline: "AI deck analysis is part of Pro",
+    subtext: "Find weak logic, missing metrics and likely objections in your deck.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "Deep research": {
+    icon: Search,
+    headline: "Deep research is part of Pro",
+    subtext: "Get a research brief and an outline you can edit before the deck is made.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "Document reading": {
+    icon: FileText,
+    headline: "Document reading is part of Pro",
+    subtext: "Turn PDF and Word files into slides. Pasted text and .txt or .md files stay free.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI transcription": {
+    icon: Mic,
+    headline: "AI transcription is part of Pro",
+    subtext: "Turn recorded speech into text for briefs, slides and meetings.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "Meeting summaries": {
+    icon: FileText,
+    headline: "Meeting summaries are part of Pro",
+    subtext: "Record a meeting and get its decisions, action items and follow-ups.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI speech writing": {
+    icon: Mic,
+    headline: "AI speech writing is part of Pro",
+    subtext: "Get a full speech with delivery notes and likely questions.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI social posts": {
+    icon: PenLine,
+    headline: "AI social posts are part of Pro",
+    subtext: "Write LinkedIn and X posts from your topic or deck.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "AI charts and timelines": {
+    icon: BarChart3,
+    headline: "AI charts and timelines are part of Pro",
+    subtext: "Turn your data or a description into charts and timelines.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
+  "Adaptive slides": {
+    icon: Zap,
+    headline: "Adaptive slides are part of Pro",
+    subtext: "Slides that pull values from what people say and rewrite themselves.",
+    highlight: "Your free plan still includes 10 AI decks a month",
+  },
 };
 
 const DEFAULT_CONTEXT = {
@@ -108,7 +174,7 @@ export function UpgradeGateModal({ open, onOpenChange, feature }: UpgradeGateMod
   const variant = getVariant("upgrade_gate_cta") as keyof typeof VARIANT_CTA;
   const ctaCopy = VARIANT_CTA[variant] || VARIANT_CTA.control;
 
-  const ctx = feature ? (FEATURE_CONTEXTS[feature] || { ...DEFAULT_CONTEXT, headline: `${feature} is a Pro Feature` }) : DEFAULT_CONTEXT;
+  const ctx = feature ? (FEATURE_CONTEXTS[feature] || { ...DEFAULT_CONTEXT, headline: `${feature} is a Pro Feature`, subtext: "Upgrade to Pro to use it." }) : DEFAULT_CONTEXT;
   const Icon = ctx.icon;
   const usage = getUsageSummary(subscription.tier);
 
@@ -146,13 +212,12 @@ export function UpgradeGateModal({ open, onOpenChange, feature }: UpgradeGateMod
         </div>
 
         {/* Usage meter for free users */}
-        {subscription.tier === "free" && (
+        {subscription.tier === "free" && !feature && (
           <div className="space-y-3 py-2">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Your usage today</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {[
                 { label: "Decks", used: usage.decks.used, limit: usage.decks.limit },
-                { label: "AI Actions", used: usage.aiGens.used, limit: usage.aiGens.limit },
                 { label: "AI Images", used: usage.aiImages.used, limit: usage.aiImages.limit },
               ].map(m => (
                 <div key={m.label} className="rounded-lg border border-border/50 p-2.5 text-center">

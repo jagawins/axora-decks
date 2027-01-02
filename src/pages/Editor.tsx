@@ -48,6 +48,7 @@ import {
   Layers,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import axivaWordmark from "@/assets/axiva-wordmark-dark.svg";
 import {
   Dialog,
@@ -136,6 +137,7 @@ const Editor = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const isMobile = useIsMobile();
 
   const [project, setProject] = useState<Project | null>(null);
@@ -406,7 +408,7 @@ const Editor = () => {
 
   const handleQuickAIAction = useCallback(async (blockId: string, instruction: string, badgeText?: string) => {
     const block = blocks.find((b) => b.id === blockId);
-    if (!block) return;
+    if (!block || !allowPro("AI rewriting")) return;
 
     try {
       const refined = await aiEngine.refineBlock({
@@ -432,7 +434,7 @@ const Editor = () => {
         variant: "destructive",
       });
     }
-  }, [blocks, updateBlock, toast]);
+  }, [blocks, updateBlock, toast, allowPro]);
 
   const deleteBlock = useCallback(
     (blockId: string) => {
@@ -460,7 +462,7 @@ const Editor = () => {
 
   const handleRefine = async () => {
     const block = blocks.find((b) => b.id === selectedBlockId);
-    if (!block || !refineInstruction.trim()) return;
+    if (!block || !refineInstruction.trim() || !allowPro("AI rewriting")) return;
 
     setRefining(true);
     try {
@@ -502,7 +504,7 @@ const Editor = () => {
 
   const handleGenerate = async () => {
     const block = blocks.find((b) => b.id === selectedBlockId);
-    if (!block || !generatePrompt.trim()) return;
+    if (!block || !generatePrompt.trim() || !allowPro("AI block writing")) return;
 
     setGenerating(true);
     try {
@@ -984,7 +986,7 @@ const Editor = () => {
 
   // Quick Polish – iterate all blocks sequentially with executive refinement
   const handleQuickPolish = async () => {
-    if (polishing || blocks.length === 0) return;
+    if (polishing || blocks.length === 0 || !allowPro("AI rewriting")) return;
     await snapshotBeforeAI(`Before Quick Polish · ${new Date().toLocaleTimeString()}`);
     setPolishing(true);
     const total = blocks.length;
@@ -1503,6 +1505,7 @@ const Editor = () => {
           blocks={blocks}
           deckTitle={project?.title}
           onAgentAction={async (instruction) => {
+            if (!allowPro("AI rewriting")) throw new Error("Rewriting with AI is part of Pro.");
             // Apply the instruction to all blocks sequentially
             for (const block of blocks) {
               try {

@@ -9,6 +9,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 import { authenticatedMeetingUser } from "./auth.ts";
 
 const corsHeaders = {
@@ -57,6 +59,11 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const token = req.headers.get("Authorization")!.replace(/^Bearer\s+/i, "");
+    const { data: account } = await supabase.auth.getUser(token);
+    const refusal = await refuseUnlessPaid(async () => !!account.user && await hasPaidPlan(account.user, token), "Meeting summaries", corsHeaders);
+    if (refusal) return refusal;
 
     const { transcript, title, meeting_id } = await req.json();
 

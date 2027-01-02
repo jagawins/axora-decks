@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Target, Users, ArrowRight, Sparkles, Loader2, Zap, Shield,
@@ -25,6 +26,7 @@ export default function MessageArchitectureEngine() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { allowPro } = useProGate();
 
   const [speechType, setSpeechType] = useState<SpeechType>("decision");
   const [decision, setDecision] = useState("");
@@ -96,6 +98,7 @@ Use framed_insight for key messages. Use timeline_block for response timeline.`;
 
   const generateSpeech = useCallback(async () => {
     if (!user) { navigate("/auth"); return; }
+    if (!allowPro("AI speech writing")) return;
     setGeneratingSpeech(true);
     setSpeechOutput("");
 
@@ -126,6 +129,7 @@ NEXT STEPS: ${ask}`;
       const { data, error } = await invokeSignedIn("generate-outline", {
         body: {
           topic: "Executive speech",
+          purpose: "speech",
           prompt: `You are an elite executive speech coach. Generate a complete, ready-to-deliver speech based on this context:
 
 ${context}

@@ -28,8 +28,8 @@ ABOUT AXIVA:
 - Webinar-ready: deck + speech + polls + coaching in one tool
 
 PRICING:
-- Free: $0. 10 AI generations per month, up to 10 projects, web sharing
-- Pro: $28/month or $269/year. Unlimited projects, PPTX export, speech prep, live polls, Smart Slides, brand kit
+- Free: $0. 10 AI deck generations per month, up to 10 projects, web sharing. Not included: AI rewriting, AI block writing, deep research, PDF/Word reading, AI transcription, meeting summaries, the AI chart and timeline generators
+- Pro: $28/month or $269/year. Unlimited projects, AI rewriting, deep research, PDF/Word reading, AI transcription, meeting summaries, PPTX export, speech prep, live polls, Smart Slides, brand kit
 - Team: $78/month per user. Everything in Pro + shared workspaces, governance
 - Enterprise: Custom pricing. SSO, dedicated support, SLAs
 

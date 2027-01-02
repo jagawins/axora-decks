@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,6 +46,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
+
+  const refusal = await refuseUnlessPaid(() => hasPaidPlan(user, authHeader.replace("Bearer ", "")), "Deep research", corsHeaders);
+  if (refusal) return refusal;
 
   try {
     const body = await req.json();

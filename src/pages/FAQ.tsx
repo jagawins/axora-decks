@@ -44,7 +44,7 @@ const sections = [
       },
       {
         q: "Can I import an existing presentation into Axiva?",
-        a: "Yes. Upload an existing PowerPoint or PDF and Axiva will analyze its structure. Free plan supports 1 import per day; Pro and Team plans are unlimited.",
+        a: "Yes. You can import PowerPoint (.pptx) and text files on every plan. Reading PDF and Word documents is part of Pro and Team.",
       },
       {
         q: "What file formats can I export?",

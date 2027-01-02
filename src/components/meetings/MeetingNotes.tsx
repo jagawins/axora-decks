@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invokeSignedIn } from "@/lib/supabase-function-client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -350,6 +351,7 @@ function MeetingCard({
 export default function MeetingNotes() {
   const { session } = useAuth();
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const navigate = useNavigate();
 
   // Recording state
@@ -439,6 +441,7 @@ export default function MeetingNotes() {
   /* ── Recording ────────────────────────────────── */
 
   const startRecording = async () => {
+    if (!allowPro("Meeting summaries")) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream, {
@@ -604,7 +607,7 @@ export default function MeetingNotes() {
   /* ── Summarization ────────────────────────────── */
 
   const summarizeMeeting = async (transcript: string) => {
-    if (!transcript.trim()) return;
+    if (!transcript.trim() || !allowPro("Meeting summaries")) return;
     setSummarizing(true);
 
     try {

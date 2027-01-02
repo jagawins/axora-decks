@@ -12,6 +12,7 @@ import { sanitizeContent, normalizeBlockContent } from "@/lib/blocks";
 import { sanitizeListItems } from "@/lib/sanitize";
 import { aiEngine } from "@/lib/ai-engine";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -31,6 +32,7 @@ export default function Preview() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const isMobile = useIsMobile();
 
   const [loading, setLoading] = useState(true);
@@ -121,7 +123,7 @@ export default function Preview() {
   // Handle quick AI action from DeckPlayer
   const handleQuickAction = useCallback(async (blockId: string, instruction: string) => {
     const block = blocks.find(b => b.id === blockId);
-    if (!block) return;
+    if (!block || !allowPro("AI rewriting")) return;
 
     try {
       const refined = await aiEngine.refineBlock({
@@ -141,7 +143,7 @@ export default function Preview() {
       console.error("Quick action error:", err);
       toast({ title: "AI edit failed", variant: "destructive" });
     }
-  }, [blocks, saveBlock, toast]);
+  }, [blocks, saveBlock, toast, allowPro]);
 
   if (authLoading || loading) {
     return (

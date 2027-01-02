@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { useProGate } from "@/hooks/use-pro-gate";
+import { invokeSignedIn } from "@/lib/supabase-function-client";
 import {
   saveCreateDraft,
   MAX_PROMPT_LENGTH,
@@ -43,6 +44,7 @@ const STARTERS: { id: string; label: string; text: string }[] = [
 const Hero = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { isPaid } = useProGate();
   const [brief, setBrief] = useState("");
   const [error, setError] = useState<string | null>(null);
   const startedRef = useRef(false);
@@ -57,8 +59,8 @@ const Hero = () => {
   useEffect(() => () => stopDictationRef.current?.(), []);
 
   const startVoiceRecording = async () => {
-    if (!user) {
-      // Visitors dictate with the browser; the paid service needs an account.
+    if (!user || !isPaid) {
+      // Visitors and free accounts dictate with the browser; AI transcription is Pro.
       setError(null);
       const stop = startBrowserDictation({
         onText: (text) => {
@@ -99,7 +101,7 @@ const Hero = () => {
           formData.append("audio", blob, "hero-voice.webm");
           formData.append("language", "en");
           formData.append("context", "Executive presentation creation brief. The user is describing what deck they want to build.");
-          const { data, error: fnErr } = await supabase.functions.invoke("transcribe-audio", { body: formData });
+          const { data, error: fnErr } = await invokeSignedIn("transcribe-audio", { body: formData });
           if (fnErr) throw fnErr;
           if (data?.text) {
             noteStart();

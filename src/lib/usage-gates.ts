@@ -17,7 +17,7 @@
 
 // ─── Constants ────────────────────────────────────────
 export const FREE_LIMITS = {
-  maxDecks: 3,
+  maxDecks: 10,              // Same as the server's monthly allowance
   maxAiGenerations: 5,       // AI generate/regenerate actions
   maxAiImageGenerations: 1,  // AI images — premium tease
   maxSlidesPerDeck: 8,       // Soft cap (paid = unlimited)

@@ -29,6 +29,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { aiEngine } from "@/lib/ai-engine";
 import { sanitizeContent, sanitizeListItems } from "@/lib/sanitize";
 import { THEMES, DEFAULT_THEME, type ThemeId } from "@/lib/themes";
@@ -178,6 +179,7 @@ export default function Create() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { allowPro, isPaid } = useProGate();
   const isMobile = useIsMobile();
   
   // State
@@ -345,8 +347,8 @@ export default function Create() {
 
   // ── Voice recording for the prompt input ──
   const startVoiceRecording = async () => {
-    if (!user) {
-      // Visitors dictate with the browser; the paid service needs an account.
+    if (!user || !isPaid) {
+      // Visitors and free accounts dictate with the browser; AI transcription is Pro.
       setBriefNotice(null);
       const stop = startBrowserDictation({
         onText: (text) => setPrompt((prev) => (prev ? prev + " " : "") + text),
@@ -387,7 +389,7 @@ export default function Create() {
           formData.append("language", "en");
           formData.append("context", "Executive presentation creation. The user is describing what deck they want to create.");
 
-          const { data, error } = await supabase.functions.invoke("transcribe-audio", {
+          const { data, error } = await invokeSignedIn("transcribe-audio", {
             body: formData,
           });
 
@@ -1205,12 +1207,12 @@ Create exactly ${cardsCount} slides/cards.`;
                   {showMoreWays && (
                     <div className="grid gap-2 sm:grid-cols-2">
                       <button
-                        onClick={() => setResearchMode(true)}
+                        onClick={() => allowPro("Deep research") && setResearchMode(true)}
                         className="flex min-h-[56px] items-start gap-3 rounded-xl border border-border/60 bg-muted/20 p-3 text-left hover:border-accent/50"
                       >
                         <FlaskConical className="mt-0.5 h-4 w-4 text-accent" aria-hidden="true" />
                         <span>
-                          <span className="block text-sm font-medium text-foreground">Research mode</span>
+                          <span className="block text-sm font-medium text-foreground">Research mode{!isPaid && " (Pro)"}</span>
                           <span className="block text-xs text-muted-foreground">
                             Align, research, approve an outline, then generate
                           </span>

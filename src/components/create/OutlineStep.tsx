@@ -186,6 +186,7 @@ ${brief.conflicts.length > 0 ? `CONFLICTING VIEWPOINTS:\n${brief.conflicts.map((
         };
       }>("generate-outline", {
         topic: alignment.goal,
+        purpose: "research",
         prompt: enhancedPrompt,
         tone: "executive",
         cardsCount: 10,

@@ -19,6 +19,7 @@ import { THEMES, ThemeId } from "@/lib/themes";
 import type { BlockType } from "@/lib/blocks";
 import { BLOCK_LABELS } from "@/lib/blocks";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 
 type ToolPanel = "blocks" | "images" | "themes" | "charts" | "executive" | "voice" | null;
 
@@ -104,6 +105,7 @@ const EditorToolset = ({
   const [imageResults, setImageResults] = useState<ImageResult[]>([]);
   const [imageSearching, setImageSearching] = useState(false);
   const { toast } = useToast();
+  const { allowPro } = useProGate();
 
   // Voice recording state
   const [voiceRecording, setVoiceRecording] = useState(false);
@@ -113,6 +115,7 @@ const EditorToolset = ({
   const voiceChunksRef = useRef<Blob[]>([]);
 
   const startVoiceRecording = async () => {
+    if (!allowPro("AI transcription")) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream, {
@@ -137,7 +140,7 @@ const EditorToolset = ({
           formData.append("language", "en");
           formData.append("context", "Executive presentation editing. The user is describing changes to their slides or dictating content.");
 
-          const { data, error } = await supabase.functions.invoke("transcribe-audio", {
+          const { data, error } = await invokeSignedIn("transcribe-audio", {
             body: formData,
           });
 

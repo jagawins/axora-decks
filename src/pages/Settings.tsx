@@ -1297,7 +1297,7 @@ function BillingTab({ tier }: { tier: string }) {
         {usage && (
           <div className="space-y-3 pt-2">
             <UsageMeterRow label="Decks created" used={usage.decks.used} limit={usage.decks.limit} unlimited={usage.decks.unlimited} />
-            <UsageMeterRow label="AI actions" used={usage.aiGens.used} limit={usage.aiGens.limit} unlimited={usage.aiGens.unlimited} />
+            {isPaid && <UsageMeterRow label="AI actions" used={usage.aiGens.used} limit={usage.aiGens.limit} unlimited={usage.aiGens.unlimited} />}
             {!isPaid && (
               <p className="text-[11px] text-muted-foreground pt-1">
                 Usage resets <span className="font-medium text-foreground">{nextResetLabel}</span>

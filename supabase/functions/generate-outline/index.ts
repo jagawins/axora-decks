@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { isDeckOutline, outlineExtra, refuseUnlessPaid } from "../_shared/pro-only.ts";
+import { reserve } from "../_shared/ai-allowance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -383,7 +386,21 @@ serve(async (req) => {
       );
     }
 
-    console.log(`[${requestId}] Generating outline for topic: "${topic}" with tone: ${tone}, density: ${density}, cards: ${cardsCount}`);
+    const token = authHeader.replace("Bearer ", "");
+    if (!isDeckOutline(body.purpose)) {
+      const refusal = await refuseUnlessPaid(() => hasPaidPlan(_authUser, token), outlineExtra(body.purpose), corsHeaders);
+      if (refusal) return refusal;
+    } else if (!(await hasPaidPlan(_authUser, token))) {
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+      if (!(await reserve(admin, _authUser.id, "deck_outline")).allowed) {
+        return new Response(
+          JSON.stringify({ error: "You have used this month's free deck generations. Upgrade to Pro for unlimited decks. Already on Pro? Sign in with Google, Apple or an email link.", requestId }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
+    console.log(`[${requestId}] Generating outline with tone: ${tone}, density: ${density}, cards: ${cardsCount}`);
 
     const userPrompt = `Create a detailed outline for:
 

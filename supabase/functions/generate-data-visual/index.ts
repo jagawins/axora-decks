@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { reserve } from "../_shared/ai-allowance.ts";
-import { isPaidUser } from "../_shared/paid-plan.ts";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,10 +42,7 @@ const Body = z.object({
   imageBase64: z.string().max(10_000_000).nullish(),
 });
 
-/** Set once a free user's generation is counted, so a failure can be refunded. */
-type Usage = { release?: () => Promise<void> };
-
-async function handleRequest(req: Request, usage: Usage): Promise<Response> {
+serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -67,6 +64,9 @@ async function handleRequest(req: Request, usage: Usage): Promise<Response> {
     });
   }
 
+  const refusal = await refuseUnlessPaid(() => hasPaidPlan(user, token), "AI charts and timelines", corsHeaders);
+  if (refusal) return refusal;
+
   try {
     const body = Body.safeParse(await req.json().catch(() => null));
     if (!body.success) {
@@ -83,19 +83,6 @@ async function handleRequest(req: Request, usage: Usage): Promise<Response> {
       return new Response(JSON.stringify({ error: "AI not configured" }), {
         status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
-    }
-
-    // Free accounts draw on the same monthly AI generations as decks.
-    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    if (!(await isPaidUser(admin, user, token))) {
-      const attempt = await reserve(admin, user.id, "deck_attempt");
-      const generation = attempt.allowed ? await reserve(admin, user.id, "deck") : null;
-      if (!generation?.allowed) {
-        return new Response(JSON.stringify({ error: "You have used this month's free AI generations. Upgrade to Pro for unlimited charts and timelines. Already on Pro? Sign in with Google, Apple or an email link." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" }
-        });
-      }
-      usage.release = generation.release;
     }
 
     let typeHint = "";
@@ -202,11 +189,4 @@ async function handleRequest(req: Request, usage: Usage): Promise<Response> {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
-}
-
-serve(async (req) => {
-  const usage: Usage = {};
-  const response = await handleRequest(req, usage);
-  if (!response.ok) await usage.release?.();
-  return response;
 });

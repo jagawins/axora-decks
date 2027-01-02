@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { useNavigate } from "react-router-dom";
 import { VisualBlockRenderer } from "@/components/blocks/VisualBlockRenderer";
 import { invokeFunction } from "@/lib/supabase-function-client";
@@ -118,6 +119,7 @@ export default function DataVisualsGenerator() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   const isPro = subscription.tier !== "free";
   // While the plan is still loading, downloads wait; Pro is never assumed.
   const planPending = subLoading && !isPro;
@@ -293,6 +295,7 @@ export default function DataVisualsGenerator() {
   const generate = useCallback(async (op?: string) => {
     const p = op || prompt; if (!p.trim()) return;
     if (!user) { navigate("/auth"); return; }
+    if (!allowPro("AI charts and timelines")) return;
     setGenerating(true); setError(null); setVisuals([]);
     try {
       const r = await callAI(p, selectedType);
@@ -338,7 +341,7 @@ export default function DataVisualsGenerator() {
       toast({ title: "Visual generated & saved", description: "Find it in your library dashboard." });
     } catch (e: any) { setError(e.message || "Failed"); }
     finally { setGenerating(false); }
-  }, [prompt, selectedType, user, navigate, toast]);
+  }, [prompt, selectedType, user, navigate, toast, allowPro]);
 
   const quickGen = (qp: typeof QUICK_PROMPTS[0]) => {
     setPrompt(qp.prompt); setSelectedType(qp.type);

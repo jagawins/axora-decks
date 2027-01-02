@@ -1,5 +1,6 @@
 // src/lib/supabase-function-client.ts
 import { supabase } from "@/integrations/supabase/client";
+import { askToUpgrade } from "@/lib/pro-gate";
 
 export type FunctionResponse<T> = {
   data: T | null;
@@ -48,6 +49,7 @@ export async function invokeFunction<T>(
           const parsed = safeJsonParse(await ctx.text());
           message = (parsed?.error as string) || (parsed?.message as string) || undefined;
           requestId = parsed?.requestId as string | undefined;
+          if (parsed?.code === "pro_required") askToUpgrade(String(parsed.feature));
         } catch {
           /* body already read or unavailable */
         }

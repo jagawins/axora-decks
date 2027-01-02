@@ -1,3 +1,4 @@
+import { invokeSignedIn } from "@/lib/supabase-function-client";
 import { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -20,6 +21,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useProGate } from "@/hooks/use-pro-gate";
 import { aiEngine, Block as AIBlock } from "@/lib/ai-engine";
 import { Block, VISUAL_BLOCK_TYPES, DECISION_BLOCK_TYPES } from "@/lib/blocks";
 import { BlockPreviewList } from "@/components/import/BlockPreviewList";
@@ -171,6 +173,7 @@ export function ImportContentModal({
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { allowPro } = useProGate();
   
   const [content, setContent] = useState("");
   const [importing, setImporting] = useState(false);
@@ -245,11 +248,13 @@ export function ImportContentModal({
       return;
     }
 
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if ((ext === "pdf" || ext === "docx") && !allowPro("Document reading")) return;
+
     setUploadedFile(file);
     setParsingFile(true);
 
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase();
 
       if (ext === "txt" || ext === "md") {
         // Read text files directly on client
@@ -264,27 +269,9 @@ export function ImportContentModal({
         const formData = new FormData();
         formData.append("file", file);
 
-        const { data: { session } } = await supabase.auth.getSession();
-        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/parse-file`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${session?.access_token || anonKey}`,
-              apikey: anonKey,
-            },
-            body: formData,
-          }
-        );
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || "Failed to parse file");
-        }
-
-        const result = await response.json();
-        if (result.text) {
+        const { data: result, error } = await invokeSignedIn("parse-file", { body: formData });
+        if (error) throw error;
+        if (result?.text) {
           setContent(result.text);
           // Clear any stale preview/generation state when content changes via upload
           setRawGeneratedBlocks(null);
@@ -314,7 +301,7 @@ export function ImportContentModal({
     } finally {
       setParsingFile(false);
     }
-  }, [toast]);
+  }, [toast, allowPro]);
 
   const handleRemoveFile = useCallback(() => {
     setUploadedFile(null);

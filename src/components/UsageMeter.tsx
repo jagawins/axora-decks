@@ -72,11 +72,10 @@ export function UsageMeter() {
 
   const meters = [
     { label: "Decks", used: usage.decks.used, limit: usage.decks.limit },
-    { label: "AI actions", used: usage.aiGens.used, limit: usage.aiGens.limit },
   ];
 
   const totalUsedPct = Math.round(
-    ((usage.decks.used / usage.decks.limit) + (usage.aiGens.used / usage.aiGens.limit)) / 2 * 100
+    (usage.decks.used / usage.decks.limit) * 100
   );
 
   return (

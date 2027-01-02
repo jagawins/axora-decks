@@ -18,6 +18,9 @@ vi.mock("@/components/create/ResearchModeWizard", () => ({ default: () => null }
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 const generateMock = vi.fn();
+vi.mock("@/contexts/SubscriptionContext", () => ({
+  useSubscription: () => ({ subscription: { tier: "free", subscribed: false }, loading: false }),
+}));
 vi.mock("@/lib/ai-engine", () => ({
   aiEngine: { generateFromPrompt: (...a: unknown[]) => generateMock(...a) },
 }));

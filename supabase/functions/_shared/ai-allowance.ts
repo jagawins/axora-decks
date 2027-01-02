@@ -8,6 +8,8 @@ export const FREE_ALLOWANCES = {
   deck: { limit: 10, period: "month" },
   /** Never refunded, so forced failures cannot run up unlimited AI cost. */
   deck_attempt: { limit: 30, period: "month" },
+  /** One per deck attempt. Never refunded. */
+  deck_outline: { limit: 30, period: "month" },
   image: { limit: 1, period: "day" },
 } as const;
 

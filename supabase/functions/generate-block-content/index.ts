@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPaidPlan } from "../_shared/paid-plan.ts";
+import { refuseUnlessPaid } from "../_shared/pro-only.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,6 +69,9 @@ serve(async (req) => {
   if (_authError || !_authUser) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
+
+  const refusal = await refuseUnlessPaid(() => hasPaidPlan(_authUser, authHeader.replace("Bearer ", "")), "AI block writing", corsHeaders);
+  if (refusal) return refusal;
 
   try {
     const body = await req.json() as GenerateRequest;

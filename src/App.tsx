@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LiveVariableProvider } from "@/components/blocks/LiveAdaptive";
+import { ProGateHost } from "@/components/ProGateHost";
 import { lazy, Suspense } from "react";
 
 const PWAInstallPrompt = lazy(() =>
@@ -91,6 +92,7 @@ const App = () => (
             <AuthProvider>
               <SubscriptionProvider>
               <LiveVariableProvider>
+              <ProGateHost />
               <Suspense fallback={null}>
                 <PWAInstallPrompt />
               </Suspense>
