@@ -8,8 +8,11 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LiveVariableProvider } from "@/components/blocks/LiveAdaptive";
-import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { lazy, Suspense } from "react";
+
+const PWAInstallPrompt = lazy(() =>
+  import("./components/PWAInstallPrompt").then((m) => ({ default: m.PWAInstallPrompt })),
+);
 
 // ── Critical path: loaded eagerly (landing page) ──
 import Index from "./pages/Index";
@@ -88,7 +91,9 @@ const App = () => (
             <AuthProvider>
               <SubscriptionProvider>
               <LiveVariableProvider>
-              <PWAInstallPrompt />
+              <Suspense fallback={null}>
+                <PWAInstallPrompt />
+              </Suspense>
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" /></div>}>
               <Routes>
                 <Route path="/" element={<Index />} />

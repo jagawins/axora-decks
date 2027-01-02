@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Mic, MicOff, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import HeroProductDemo from "@/components/landing/HeroProductDemo";
 import {
   saveCreateDraft,
   MAX_PROMPT_LENGTH,
@@ -17,6 +15,8 @@ import {
 import { trackProductEvent } from "@/lib/product-events";
 import { trackABEvent } from "@/lib/ab-testing";
 import { DICTATION_UNSUPPORTED_MESSAGE, startBrowserDictation } from "@/lib/browser-dictation";
+
+const HeroProductDemo = lazy(() => import("@/components/landing/HeroProductDemo"));
 
 /** Starters fill the brief field with a real, editable starting point. */
 const STARTERS: { id: string; label: string; text: string }[] = [
@@ -203,41 +203,23 @@ const Hero = () => {
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
           {/* ── Left column: the promise and the brief ── */}
           <div className="max-w-xl">
-            <motion.p
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-5 inline-flex items-center gap-2 border-l-2 border-accent pl-3 text-[13px] font-medium uppercase tracking-[0.16em] text-accent"
-            >
+            <p className="mb-5 inline-flex items-center gap-2 border-l-2 border-accent pl-3 text-[13px] font-medium uppercase tracking-[0.16em] text-accent">
               Voice-Powered AI Presentations
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
-            >
+            <h1 className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
               Speak it. Build it.
               <br />
               <span className="text-accent">Present it.</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25 }}
-              className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
+            <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
               Describe your deck in one sentence or speak it aloud. AI builds the slides. Add live polls, word clouds, and Q&A for your audience. Record meetings and turn them into decks. Under 15 seconds.
-            </motion.p>
+            </p>
 
-            <motion.form
+            <form
               onSubmit={handleSubmit}
               className="mt-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
             >
               <label
                 htmlFor="hero-brief"
@@ -362,20 +344,24 @@ const Hero = () => {
                   </button>
                 ))}
               </div>
-            </motion.form>
+            </form>
           </div>
 
           {/* ── Right column: auto-playing product demo in frosted glass ── */}
-          <motion.div
-            className="lg:pt-2"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-          >
+          <div className="lg:pt-2">
             <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1.5 backdrop-blur-xl shadow-2xl shadow-black/30">
-              <HeroProductDemo />
+              <Suspense
+                fallback={
+                  <div
+                    className="min-h-[324px] lg:min-h-[364px] rounded-xl bg-card/40"
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <HeroProductDemo />
+              </Suspense>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
