@@ -1,4 +1,6 @@
 {
+  "id": "0f34df3a-7331-4f13-9ce2-d63c5ce5a51d",
+  "prevId": "af9f9a6f-e34a-4d25-adbf-d6077905ff3e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {},
@@ -8,5 +10,9 @@
   "sequences": {},
   "roles": {},
   "policies": {},
-  "id": "0011_restrict_brand_logo_listing"
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
 }
